@@ -141,7 +141,9 @@ test.describe("as the super admin", () => {
     await page.goto("/admin/system/logs");
 
     await expect(text(page, /Errors, warnings and notices from the Laravel log/)).toBeVisible();
-    await expect(page.getByLabel("File")).toBeVisible();
+    // No check for the "File" picker: it only appears with two or more log files, and a
+    // fresh checkout (as in CI) has none.
+    await expect(page.getByPlaceholder("Message or stack trace…")).toBeVisible();
     await expect(page.getByRole("group", { name: "Filter by level" })).toBeVisible();
     await expect(text(page, /something went wrong|could not/i)).toHaveCount(0);
   });
