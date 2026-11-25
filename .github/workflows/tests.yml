@@ -37,6 +37,12 @@ jobs:
       - name: Build
         run: npx next build --webpack
 
+      - name: Build the Cloudflare Worker
+        run: npm run build:worker
+
+      - name: The Worker serves requests that carry cookies
+        run: npm run test:worker
+
   e2e:
     name: End-to-end (Playwright)
     runs-on: ubuntu-latest
