@@ -2,14 +2,40 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [dev, staging, production]
   pull_request:
+    branches: [dev, staging, production]
 
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Code moves dev -> staging -> production. This check refuses any other pull
+  # request into staging or production. It runs on pushes too (and passes), so it
+  # always reports and can be a required check.
+  promotion:
+    name: Promotion order
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check where the pull request comes from
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          case "$BASE" in
+            staging) required=dev ;;
+            production) required=staging ;;
+            *) exit 0 ;;
+          esac
+          if [ "$HEAD" != "$required" ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::$BASE only accepts pull requests from this repository's $required branch."
+            exit 1
+          fi
+
   checks:
     name: Lint, types, unit tests, build
     runs-on: ubuntu-latest
@@ -60,6 +86,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: geraldnwanze/naijafresh-backend
+          # Test against the backend branch that matches this one.
+          ref: ${{ github.base_ref || github.ref_name }}
           path: backend
           token: ${{ secrets.BACKEND_REPO_TOKEN || github.token }}
 
@@ -103,22 +131,3 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
-
-  # Cloudflare deploys the `production` branch, and only this job moves it, so
-  # nothing is deployed unless every job above has passed.
-  deploy:
-    name: Release to production
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    needs: [checks, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      # Not forced: an older run can never move production backwards.
-      - run: git push origin HEAD:refs/heads/production
