@@ -86,7 +86,7 @@ test.describe("the profile", () => {
     const email = await newCustomer(page);
     const newPassword = "brand-new-pass-9";
 
-    await page.getByText("Change password").click();
+    await text(page, "Change password").click();
 
     // Wrong current password.
     await label(page, /^Current password/).fill("not-my-password");
@@ -164,6 +164,6 @@ test.describe("saved addresses", () => {
 
 test("the account page has no detectable accessibility problems", async ({ page }) => {
   await newCustomer(page);
-  await page.getByText("Change password").click();
+  await text(page, "Change password").click();
   await expectNoViolations(page);
 });
