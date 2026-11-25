@@ -6,13 +6,9 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useCart } from "@/components/providers/cart-provider";
 import { NotificationBell } from "@/components/notification-bell";
 import { SearchBox } from "@/components/search-box";
+import { ShopMenu } from "@/components/shop-menu";
 
 const NAV_LINKS = [
-  { href: "/products", label: "Shop all" },
-  { href: "/products?type=meal_kit", label: "Meal kits" },
-  { href: "/products?type=food_pack", label: "Food packs" },
-  { href: "/categories/frozen-foods", label: "Frozen" },
-  { href: "/categories/spices-seasonings", label: "Spices" },
   { href: "/hygiene", label: "Hygiene" },
   { href: "/#how-it-works", label: "How it works" },
 ];
@@ -34,6 +30,7 @@ export function Navbar() {
         <SearchBox className="hidden max-w-md flex-1 md:block" />
 
         <nav className="ml-auto hidden items-center gap-5 lg:flex">
+          <ShopMenu />
           {NAV_LINKS.map((link) => (
             <Link key={link.href} href={link.href} className="text-sm font-medium text-ink-soft hover:text-brand-700">
               {link.label}
