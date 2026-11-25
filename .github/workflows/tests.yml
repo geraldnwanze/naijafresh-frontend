@@ -103,3 +103,22 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # Cloudflare deploys the `production` branch, and only this job moves it, so
+  # nothing is deployed unless every job above has passed.
+  deploy:
+    name: Release to production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [checks, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Not forced: an older run can never move production backwards.
+      - run: git push origin HEAD:refs/heads/production
