@@ -42,9 +42,9 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -79,11 +79,11 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/node_modules/.playwright-browsers
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The tests need the API. If the backend repository is private, add a
       # read-only personal access token as the BACKEND_REPO_TOKEN secret.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: geraldnwanze/naijafresh-backend
           # Test against the backend branch that matches this one.
@@ -104,7 +104,7 @@ jobs:
           cp .env.example .env
           php artisan key:generate --no-interaction
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -123,7 +123,7 @@ jobs:
           CI: "true"
           BACKEND_DIR: ${{ github.workspace }}/backend
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
