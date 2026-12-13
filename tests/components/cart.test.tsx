@@ -39,8 +39,8 @@ describe("CartProvider", () => {
     expect(result.current.lines).toHaveLength(2);
     expect(result.current.lines[1].unitPriceKobo).toBe(200_000);
     expect(result.current.toApiItems()).toEqual([
-      { product_id: 1, variant_id: null, quantity: 1 },
-      { product_id: 1, variant_id: 10, quantity: 1 },
+      { product_id: 1, variant_id: null, cut_pieces: null, quantity: 1 },
+      { product_id: 1, variant_id: 10, cut_pieces: null, quantity: 1 },
     ]);
   });
 

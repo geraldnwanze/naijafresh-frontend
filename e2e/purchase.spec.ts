@@ -73,6 +73,31 @@ test.describe("buying as a new customer", () => {
   });
 });
 
+test.describe("cutting a protein", () => {
+  test("the customer picks cut and a piece count, and it follows the order through", async ({ page }) => {
+    await signIn(page, DEMO.customer);
+    await page.goto("/products/fresh-beef-cut-washed");
+    await expect(page.getByRole("heading", { level: 1, name: "Fresh Beef (Cut & Washed)" })).toBeVisible();
+
+    await expect(page.getByLabel("Number of pieces")).toHaveCount(0);
+    await page.getByLabel("Cut it for me").check();
+    await page.getByLabel("Number of pieces").selectOption("12");
+    await page.getByRole("button", { name: /^Add to cart/ }).click();
+
+    await page.goto("/cart");
+    await expect(text(page, /Cut into 12 pieces/)).toBeVisible();
+
+    await page.goto("/checkout");
+    await expect(text(page, /cut into 12 pieces/)).toBeVisible();
+    await fillDeliveryDetails(page);
+    await label(page, "Cash on delivery").check();
+    await page.getByRole("button", { name: "Place order" }).click();
+
+    await expect(page).toHaveURL(/\/orders\/\d+\?placed=1/);
+    await expect(text(page, /cut into 12 pieces/)).toBeVisible();
+  });
+});
+
 test.describe("paying by card (test-mode gateway)", () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page, DEMO.customer);

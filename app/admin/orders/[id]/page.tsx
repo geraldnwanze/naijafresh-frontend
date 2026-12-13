@@ -133,6 +133,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                   <span>
                     {item.quantity_label} × {item.name}
                     {item.variant_name ? ` (${item.variant_name})` : ""}
+                    {item.cut_pieces ? <span className="ml-2 font-semibold text-amber-700">✂ cut into {item.cut_pieces} pieces</span> : null}
                     {item.is_frozen && <span className="ml-2 text-sky-700">❄️ frozen</span>}
                   </span>
                   <span className="font-semibold">{item.line_total}</span>

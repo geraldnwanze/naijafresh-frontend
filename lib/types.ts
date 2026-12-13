@@ -104,6 +104,10 @@ export interface Product {
   meal_kit?: MealKitDetail;
   food_pack?: FoodPackDetail;
   variants?: ProductVariant[];
+  /** Weight-sold proteins the customer can ask to have cut. */
+  offers_cutting?: boolean;
+  /** Piece counts the customer can pick from when cutting. */
+  cut_piece_options?: number[];
 }
 
 export interface Address {
@@ -132,6 +136,8 @@ export interface OrderItem {
   is_frozen: boolean;
   unit: string;
   variant_name: string | null;
+  /** Pieces the item was cut into; null when supplied whole. */
+  cut_pieces: number | null;
   image_url: string | null;
   /** Price per unit, or per kg for weight-sold items. */
   unit_price_kobo: number;
@@ -275,6 +281,7 @@ export interface PricedCartLine {
   image_url: string | null;
   variant_id: number | null;
   variant_name: string | null;
+  cut_pieces: number | null;
   quantity: number;
   quantity_label: string;
   sold_by: SoldBy;

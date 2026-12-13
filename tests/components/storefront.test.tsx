@@ -19,6 +19,11 @@ function CartLines() {
   return <pre data-testid="lines">{JSON.stringify(lines.map((l) => [l.productId, l.variantId, l.quantity]))}</pre>;
 }
 
+function CartLinesWithCut() {
+  const { lines } = useCart();
+  return <pre data-testid="cut-lines">{JSON.stringify(lines.map((l) => [l.productId, l.cutPieces]))}</pre>;
+}
+
 describe("ProductCard", () => {
   it("links to the product and shows name, unit and price", () => {
     renderWithStore(<ProductCard product={makeProduct()} />);
@@ -103,6 +108,40 @@ describe("ProductPurchasePanel", () => {
     expect(screen.getByText("Added 1.5 kg of Parboiled Rice to cart")).toBeInTheDocument();
   });
 
+  it("lets the customer ask for a protein to be cut into a chosen number of pieces", async () => {
+    const beef = makeWeightProduct({ id: 5, name: "Fresh Beef", offers_cutting: true, cut_piece_options: [6, 10] });
+    renderWithStore(
+      <>
+        <ProductPurchasePanel product={beef} />
+        <CartLinesWithCut />
+      </>,
+    );
+
+    expect(screen.queryByLabelText("Number of pieces")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByLabelText("Cut it for me"));
+    await userEvent.selectOptions(screen.getByLabelText("Number of pieces"), "10");
+    await userEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
+
+    expect(screen.getByTestId("cut-lines")).toHaveTextContent("[[5,10]]");
+  });
+
+  it("adds a protein whole when cutting is not ticked, and hides the option for other products", async () => {
+    const beef = makeWeightProduct({ id: 5, offers_cutting: true, cut_piece_options: [6, 10] });
+    const { unmount } = renderWithStore(
+      <>
+        <ProductPurchasePanel product={beef} />
+        <CartLinesWithCut />
+      </>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
+    expect(screen.getByTestId("cut-lines")).toHaveTextContent("[[5,null]]");
+    unmount();
+
+    renderWithStore(<ProductPurchasePanel product={makeWeightProduct()} />);
+    expect(screen.queryByLabelText("Cut it for me")).not.toBeInTheDocument();
+  });
+
   it("cannot add an unavailable product", () => {
     renderWithStore(<ProductPurchasePanel product={makeProduct({ in_stock: false })} />);
     expect(screen.getByRole("button", { name: "Currently unavailable" })).toBeDisabled();
@@ -115,12 +154,12 @@ describe("CheckoutSummary", () => {
     item_count: 2,
     lines: [
       {
-        product_id: 1, slug: "x", name: "Rice", unit: "kg", image_url: null, variant_id: null, variant_name: null,
+        product_id: 1, slug: "x", name: "Rice", unit: "kg", image_url: null, variant_id: null, variant_name: null, cut_pieces: null,
         quantity: 2000, quantity_label: "2 kg", sold_by: "weight", storage_type: "ambient", unit_price_kobo: 200_000,
         unit_price: "₦2,000", line_total_kobo: 400_000, line_total: "₦4,000", in_stock: true, available_quantity: 9000,
       },
       {
-        product_id: 2, slug: "y", name: "Chicken", unit: "kg", image_url: null, variant_id: 3, variant_name: "Wings",
+        product_id: 2, slug: "y", name: "Chicken", unit: "kg", image_url: null, variant_id: 3, variant_name: "Wings", cut_pieces: null,
         quantity: 1, quantity_label: "1", sold_by: "unit", storage_type: "frozen", unit_price_kobo: 300_000,
         unit_price: "₦3,000", line_total_kobo: 300_000, line_total: "₦3,000", in_stock: false, available_quantity: 0,
       },
@@ -130,6 +169,13 @@ describe("CheckoutSummary", () => {
     discount_kobo: 0, discount: "₦0",
     total_kobo: 700_000, total: "₦7,000",
   };
+
+  it("says how many pieces a line is cut into", () => {
+    const cut: PricedCart = { ...cart, lines: [{ ...cart.lines[0], cut_pieces: 8 }] };
+    renderWithStore(<CheckoutSummary cart={cut} />);
+
+    expect(screen.getByText(/cut into 8 pieces/)).toBeInTheDocument();
+  });
 
   it("lists lines, flags frozen and unavailable, and totals with free delivery", () => {
     renderWithStore(<CheckoutSummary cart={cart} />);

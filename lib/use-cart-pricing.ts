@@ -18,7 +18,7 @@ export function useCartPricing(): State & { refetch: () => void } {
   const [state, setState] = useState<State>({ data: null, loading: false, error: null });
   const tick = useRef(0);
 
-  const signature = JSON.stringify(lines.map((l) => [l.productId, l.variantId, l.quantity]));
+  const signature = JSON.stringify(lines.map((l) => [l.productId, l.variantId, l.cutPieces ?? null, l.quantity]));
 
   function run() {
     const items = toApiItems();
