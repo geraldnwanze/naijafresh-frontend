@@ -80,7 +80,11 @@ test.describe("cutting a protein", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Fresh Beef (Cut & Washed)" })).toBeVisible();
 
     await expect(page.getByLabel("Number of pieces")).toHaveCount(0);
-    await page.getByLabel("Cut it for me").check();
+    // A tick made before the page hydrates is lost, so tick until the piece picker appears.
+    await expect(async () => {
+      await page.getByLabel("Cut it for me").check();
+      await expect(page.getByLabel("Number of pieces")).toBeVisible({ timeout: 1000 });
+    }).toPass();
     await page.getByLabel("Number of pieces").selectOption("12");
     await page.getByRole("button", { name: /^Add to cart/ }).click();
 
