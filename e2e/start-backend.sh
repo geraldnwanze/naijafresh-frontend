@@ -13,7 +13,18 @@ PG_DIR="$WORK_DIR/pgdata"
 
 export LC_ALL="${LC_ALL:-en_US.UTF-8}"
 
+SERVE_PID=""
+
 cleanup() {
+  # `php artisan serve` and its workers can ignore a polite stop, which leaves
+  # Playwright waiting for this script to exit; so end them outright.
+  if [ -n "$SERVE_PID" ]; then
+    pkill -TERM -P "$SERVE_PID" >/dev/null 2>&1 || true
+    kill -TERM "$SERVE_PID" >/dev/null 2>&1 || true
+    sleep 1
+    pkill -KILL -P "$SERVE_PID" >/dev/null 2>&1 || true
+    kill -KILL "$SERVE_PID" >/dev/null 2>&1 || true
+  fi
   pg_ctl -D "$PG_DIR" -m immediate stop >/dev/null 2>&1 || true
   rm -rf "$WORK_DIR"
 }
@@ -42,4 +53,8 @@ done
 
 # Several workers: the built-in server is single-threaded by default, so one slow request stalls the rest.
 export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
-php artisan serve --host=127.0.0.1 --port="$API_PORT" --no-reload
+# Its output goes to a file, not Playwright's pipe: if a worker outlives this script, a pipe it still
+# holds open would keep Playwright waiting forever after the tests are done.
+php artisan serve --host=127.0.0.1 --port="$API_PORT" --no-reload >"$WORK_DIR/serve.log" 2>&1 &
+SERVE_PID=$!
+wait "$SERVE_PID"
