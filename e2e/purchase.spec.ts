@@ -102,6 +102,31 @@ test.describe("cutting a protein", () => {
   });
 });
 
+test.describe("fresh and frozen protein", () => {
+  test("Protein holds both, can be filtered, and a frozen cut can be ordered", async ({ page }) => {
+    await signIn(page, DEMO.customer);
+    await page.goto("/products?category=protein");
+    await expect(text(page, "Fresh Beef (Cut & Washed)")).toBeVisible();
+    await expect(text(page, "Frozen Chicken Wings")).toBeVisible();
+
+    await page.getByRole("button", { name: "❄️ Frozen" }).click();
+    await expect(page).toHaveURL(/storage=frozen/);
+    await expect(text(page, "Frozen Chicken Wings")).toBeVisible();
+    await expect(text(page, "Fresh Beef (Cut & Washed)")).toHaveCount(0);
+
+    await page.goto("/products/frozen-chicken-wings");
+    await expect(async () => {
+      await page.getByLabel("Cut it for me").check();
+      await expect(page.getByLabel("Number of pieces")).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await page.getByLabel("Number of pieces").selectOption("8");
+    await page.getByRole("button", { name: /^Add to cart/ }).click();
+
+    await page.goto("/cart");
+    await expect(text(page, /Cut into 8 pieces/)).toBeVisible();
+  });
+});
+
 test.describe("paying by card (test-mode gateway)", () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page, DEMO.customer);

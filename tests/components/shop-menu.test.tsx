@@ -23,7 +23,7 @@ describe("ShopMenu", () => {
       "/products",
       "/products?type=meal_kit",
       "/products?type=food_pack",
-      "/categories/frozen-foods",
+      "/products?category=protein",
       "/categories/spices-seasonings",
     ]);
   });

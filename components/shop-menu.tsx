@@ -10,7 +10,7 @@ const SHOP_LINKS = [
   { href: "/products", label: "All products" },
   { href: "/products?type=meal_kit", label: "Meal kits" },
   { href: "/products?type=food_pack", label: "Food packs" },
-  { href: "/categories/frozen-foods", label: "Frozen foods" },
+  { href: "/products?category=protein", label: "Protein (fresh & frozen)" },
   { href: "/categories/spices-seasonings", label: "Spices & seasonings" },
 ];
 
