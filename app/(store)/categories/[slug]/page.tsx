@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ProductGrid } from "@/components/product-grid";
 import { ApiError } from "@/lib/api";
 import { getCategory, getProducts } from "@/lib/catalogue";
+import { pageMetadata, summarise } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -13,10 +14,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   try {
     const category = await getCategory(slug);
-    return {
+    return pageMetadata({
       title: category.name,
-      description: category.description ?? `Shop ${category.name} on NaijaFresh.`,
-    };
+      description: summarise(category.description ?? `Shop ${category.name} on NaijaFresh, delivered fresh to your door.`),
+      path: `/categories/${category.slug}`,
+      image: category.image_url,
+    });
   } catch {
     return { title: "Category" };
   }

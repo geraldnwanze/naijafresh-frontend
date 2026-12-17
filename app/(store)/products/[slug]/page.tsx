@@ -9,6 +9,8 @@ import { ProductPurchasePanel } from "@/components/product-purchase-panel";
 import { Badge } from "@/components/ui/badge";
 import { ApiError } from "@/lib/api";
 import { getProduct } from "@/lib/catalogue";
+import { pageMetadata, productJsonLd, summarise } from "@/lib/site";
+import { JsonLd } from "@/components/json-ld";
 
 export const dynamic = "force-dynamic";
 
@@ -18,11 +20,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   try {
     const product = await getProduct(slug);
-    return {
+    return pageMetadata({
       title: product.name,
-      description: product.description.slice(0, 155),
-      openGraph: { title: product.name, description: product.description.slice(0, 155) },
-    };
+      description: summarise(product.description),
+      path: `/products/${product.slug}`,
+      image: product.image_url,
+    });
   } catch {
     return { title: "Product" };
   }
@@ -44,6 +47,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <div className="container-page py-8">
+      <JsonLd data={productJsonLd(product)} />
       <nav className="mb-4 text-sm text-ink-soft">
         <Link href="/products" className="hover:underline">Shop</Link>
         {product.category && (

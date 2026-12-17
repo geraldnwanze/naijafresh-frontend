@@ -2,10 +2,12 @@ import Link from "next/link";
 
 import { CategoryCard } from "@/components/category-card";
 import { HygieneBand } from "@/components/hygiene/hygiene-band";
+import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
 import { ButtonLink } from "@/components/ui/button";
 import { getCategories, getProducts } from "@/lib/catalogue";
 import { formatNaira } from "@/lib/format";
+import { siteJsonLd } from "@/lib/site";
 
 // Rendered per request (the API is read at request time, not at build time),
 // but each API read is still cached for 120s — see lib/catalogue.ts.
@@ -38,6 +40,7 @@ export default async function HomePage() {
 
   return (
     <div>
+      <JsonLd data={siteJsonLd()} />
       {/* Hero */}
       <section className="border-b border-black/5 bg-gradient-to-b from-brand-50 to-cream-100">
         <div className="container-page grid gap-8 py-10 md:grid-cols-2 md:items-center md:py-12">

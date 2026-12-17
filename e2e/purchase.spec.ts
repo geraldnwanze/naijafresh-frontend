@@ -233,3 +233,42 @@ test.describe("when the card payment cannot be started", () => {
     await expect(text(page, "Paid", { exact: true })).toBeVisible();
   });
 });
+
+test.describe("search and link previews", () => {
+  test("a product page has a canonical URL, preview card and product markup", async ({ page, request }) => {
+    await page.goto("/products/waterleaf");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/products\/waterleaf$/);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Waterleaf/);
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+
+    // The default preview image is an absolute link to a real picture.
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(image).toMatch(/opengraph-image/);
+    expect(image).toMatch(/^https?:\/\//);
+    const imageResponse = await request.get(new URL(image!).pathname);
+    expect(imageResponse.ok()).toBe(true);
+    expect(imageResponse.headers()["content-type"]).toContain("image/png");
+
+    const json = await page.locator('script[type="application/ld+json"]').first().textContent();
+    expect(JSON.parse(json!)).toMatchObject({ "@type": "Product", name: "Waterleaf", offers: { priceCurrency: "NGN" } });
+  });
+
+  test("the sitemap lists the shop and its products, and robots.txt hides private areas", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).toContain("/products/waterleaf");
+    expect(sitemap).toContain("/categories/");
+
+    const robots = await (await request.get("/robots.txt")).text();
+    expect(robots).toContain("Sitemap:");
+    expect(robots).toContain("Disallow: /admin");
+    expect(robots).toContain("Disallow: /checkout");
+  });
+
+  test("personal pages are marked noindex while the shop is not", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+
+    await page.goto("/products");
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+  });
+});
