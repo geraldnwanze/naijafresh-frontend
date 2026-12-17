@@ -37,6 +37,12 @@ test.describe("paying for a food pack in installments", () => {
   });
 });
 
+test("a signed-out visitor is redirected to sign in straight away, not after the page loads", async ({ request }) => {
+  const res = await request.get("/savings", { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(res.headers()["location"]).toContain("/login?next=%2Fsavings");
+});
+
 test.describe("savings plans for admins", () => {
   test("staff can open the plans list", async ({ page }) => {
     await signIn(page, DEMO.admin, "/admin/savings");

@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { TOKEN_COOKIE } from "@/lib/auth-shared";
 
 // Next.js 16 renamed the `middleware` convention to `proxy`.
-const PROTECTED = [/^\/orders(\/|$)/, /^\/account(\/|$)/, /^\/checkout(\/|$)/, /^\/admin(\/|$)/];
+const PROTECTED = [/^\/orders(\/|$)/, /^\/savings(\/|$)/, /^\/account(\/|$)/, /^\/checkout(\/|$)/, /^\/admin(\/|$)/];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -24,5 +24,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/orders/:path*", "/account/:path*", "/checkout/:path*", "/admin/:path*"],
+  matcher: ["/orders/:path*", "/savings/:path*", "/account/:path*", "/checkout/:path*", "/admin/:path*"],
 };
