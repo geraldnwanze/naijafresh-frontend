@@ -18,21 +18,27 @@ function VerifyPayment() {
 
   const [state, setState] = useState<"verifying" | "paid" | "unpaid" | "error">("verifying");
   const [order, setOrder] = useState<Order | null>(null);
+  const [planReference, setPlanReference] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
     if (authLoading || !token || !reference || started.current) return;
     started.current = true;
 
-    apiFetch<{ paid: boolean; order: Order }>("/payments/verify", {
+    apiFetch<{ paid: boolean; order: Order | null; plan_reference: string | null }>("/payments/verify", {
       method: "POST",
       token,
       body: { reference },
     })
       .then((res) => {
         setOrder(res.order);
+        setPlanReference(res.plan_reference);
         setState(res.paid ? "paid" : "unpaid");
-        if (res.paid) setTimeout(() => router.replace(`/orders/${res.order.id}?paid=1`), 1200);
+        if (res.paid) {
+          // An installment goes back to its savings plan, an order to the order.
+          const next = res.plan_reference ? `/savings/${res.plan_reference}?paid=1` : `/orders/${res.order?.id}?paid=1`;
+          setTimeout(() => router.replace(next), 1200);
+        }
       })
       .catch((error) => {
         // A 502 carries wording written for shoppers (including "don't pay twice").
@@ -50,7 +56,7 @@ function VerifyPayment() {
           <>
             <p className="text-2xl">✅</p>
             <h1 className="mt-2 text-lg font-bold text-brand-800">Payment confirmed</h1>
-            <p className="mt-1 text-sm text-ink-soft">Redirecting to your order…</p>
+            <p className="mt-1 text-sm text-ink-soft">{planReference ? "Taking you back to your savings plan…" : "Redirecting to your order…"}</p>
           </>
         )}
         {state === "unpaid" && (
@@ -58,12 +64,18 @@ function VerifyPayment() {
             <p className="text-2xl">⏳</p>
             <h1 className="mt-2 text-lg font-bold text-brand-800">Payment not completed</h1>
             <p className="mt-1 text-sm text-ink-soft">
-              We couldn&apos;t confirm this payment yet. You can retry from your order.
+              We couldn&apos;t confirm this payment yet. You can try again from your order or savings plan.
             </p>
-            {order && (
-              <ButtonLink href={`/orders/${order.id}`} className="mt-4">
-                View order
+            {planReference ? (
+              <ButtonLink href={`/savings/${planReference}`} className="mt-4">
+                Back to my savings plan
               </ButtonLink>
+            ) : (
+              order && (
+                <ButtonLink href={`/orders/${order.id}`} className="mt-4">
+                  View order
+                </ButtonLink>
+              )
             )}
           </>
         )}

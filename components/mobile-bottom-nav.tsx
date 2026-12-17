@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/products", label: "Shop", icon: "🛍️", match: (p: string) => p.startsWith("/products") || p.startsWith("/categories") },
   { href: "/cart", label: "Cart", icon: "🛒", match: (p: string) => p.startsWith("/cart") || p.startsWith("/checkout") },
   { href: "/orders", label: "Orders", icon: "📦", match: (p: string) => p.startsWith("/orders") },
+  { href: "/savings", label: "Savings", icon: "🐖", match: (p: string) => p.startsWith("/savings") },
   { href: "/account", label: "Account", icon: "👤", match: (p: string) => p.startsWith("/account") },
 ];
 

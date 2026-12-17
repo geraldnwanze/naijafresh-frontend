@@ -47,7 +47,7 @@ export PAYMENT_PROVIDER="${E2E_PAYMENT_PROVIDER:-mock}"
 cd "$BACKEND_DIR"
 php artisan migrate:fresh --force --no-interaction >/dev/null
 php artisan db:seed --force --no-interaction --class='Database\Seeders\CategorySeeder' >/dev/null
-for seeder in DeliveryWindowSeeder SettingSeeder ProductSeeder DemoAccountSeeder; do
+for seeder in DeliveryWindowSeeder SettingSeeder ProductSeeder FoodPackSeeder DemoAccountSeeder; do
   php artisan db:seed --force --no-interaction --class="Database\\Seeders\\$seeder" >/dev/null
 done
 

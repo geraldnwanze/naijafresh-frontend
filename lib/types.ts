@@ -108,6 +108,59 @@ export interface Product {
   offers_cutting?: boolean;
   /** Piece counts the customer can pick from when cutting. */
   cut_piece_options?: number[];
+  /** Food packs only: the month counts the customer can pay the pack off over. */
+  installment_options?: InstallmentOption[];
+}
+
+export interface InstallmentOption {
+  months: number;
+  /** The first installment can be a few kobo more so the total adds up exactly. */
+  first_kobo: number;
+  monthly_kobo: number;
+  monthly: string;
+  total_kobo: number;
+  total: string;
+}
+
+export type ContributionPlanStatus = "active" | "paid_up" | "ordered";
+
+export interface ContributionInstallment {
+  number: number;
+  amount_kobo: number;
+  amount: string;
+  due_on: string;
+  is_paid: boolean;
+  is_overdue: boolean;
+  paid_at: string | null;
+}
+
+/** A customer paying for a food pack month by month ("savings plan"). */
+export interface ContributionPlan {
+  reference: string;
+  status: ContributionPlanStatus;
+  status_label: string;
+  product: { id: number | null; slug?: string | null; name: string; image_url: string | null };
+  months: number;
+  pack_price_kobo: number;
+  pack_price: string;
+  delivery_fee_kobo: number;
+  delivery_fee: string;
+  total_kobo: number;
+  total: string;
+  paid_kobo: number;
+  paid: string;
+  remaining_kobo: number;
+  remaining: string;
+  installments_paid: number;
+  has_overdue: boolean;
+  next_installment: ContributionInstallment | null;
+  can_choose_delivery: boolean;
+  order_reference?: string | null;
+  installments: ContributionInstallment[];
+  /** Admin responses only. */
+  customer?: { id: number; name: string; email: string };
+  created_at: string;
+  completed_at: string | null;
 }
 
 export interface Address {
