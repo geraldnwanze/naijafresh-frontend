@@ -12,6 +12,13 @@ const SORTS = [
   { value: "name", label: "Name A–Z" },
 ];
 
+// Fresh = kept chilled. Dried and pantry items are in neither, only under "Any".
+const STORAGE = [
+  { value: "", label: "Any" },
+  { value: "chilled", label: "Fresh" },
+  { value: "frozen", label: "❄️ Frozen" },
+];
+
 const TYPES = [
   { value: "", label: "Everything" },
   { value: "ingredient", label: "Ingredients" },
@@ -34,7 +41,7 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
   const activeCategory = params.get("category") ?? "";
   const activeType = params.get("type") ?? "";
   const activeSort = params.get("sort") ?? "newest";
-  const frozenOnly = params.get("storage") === "frozen";
+  const activeStorage = params.get("storage") ?? "";
 
   return (
     <div className="space-y-4">
@@ -80,17 +87,26 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
           ))}
         </div>
 
-        <button
-          type="button"
-          aria-pressed={frozenOnly}
-          onClick={() => update("storage", frozenOnly ? "" : "frozen")}
-          className={cn(
-            "rounded-full px-3 py-1.5 text-xs font-semibold ring-1",
-            frozenOnly ? "bg-sky-600 text-white ring-sky-600" : "bg-white text-ink-soft ring-black/10",
-          )}
-        >
-          ❄️ Frozen only
-        </button>
+        <div className="flex rounded-full bg-white p-0.5 ring-1 ring-black/10" role="group" aria-label="Fresh or frozen">
+          {STORAGE.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={activeStorage === option.value}
+              onClick={() => update("storage", option.value)}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs font-semibold",
+                activeStorage === option.value
+                  ? option.value === "frozen"
+                    ? "bg-sky-600 text-white"
+                    : "bg-brand-700 text-white"
+                  : "text-ink-soft",
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
 
         <select
           value={activeSort}

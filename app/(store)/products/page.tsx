@@ -24,7 +24,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const category = pick(sp.category);
   const type = pick(sp.type) as "ingredient" | "meal_kit" | "food_pack" | undefined;
   const sort = pick(sp.sort) as "newest" | "price_asc" | "price_desc" | "name" | undefined;
-  const storage = pick(sp.storage) === "frozen" ? "frozen" : undefined;
+  const storageParam = pick(sp.storage);
+  const storage = storageParam === "frozen" || storageParam === "chilled" ? storageParam : undefined;
 
   const [categories, result] = await Promise.all([
     getCategories(),
