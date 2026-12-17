@@ -3,19 +3,48 @@ import type { Metadata } from "next";
 import { ProductFilters } from "@/components/product-filters";
 import { ProductGrid } from "@/components/product-grid";
 import { getCategories, getProducts } from "@/lib/catalogue";
+import { NO_INDEX, pageMetadata } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
-  title: "Shop fresh Nigerian ingredients & meal kits",
-  description:
-    "Browse fresh foodstuff, spices, staples, protein and ready-to-cook meal kits. Filter by category and add to your cart.",
-};
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 function pick(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+const SHOP_TITLE = "Shop fresh Nigerian ingredients & meal kits";
+const SHOP_DESCRIPTION =
+  "Browse fresh foodstuff, spices, staples, protein and ready-to-cook meal kits. Filter by category and add to your cart.";
+
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const sp = await searchParams;
+  const category = pick(sp.category);
+  const storage = pick(sp.storage);
+  const isFrozenOrFresh = storage === "frozen" || storage === "chilled";
+
+  // Searches, sorts and type filters are endless near-duplicates of the shop page.
+  if (pick(sp.search) || pick(sp.sort) || pick(sp.type)) {
+    return { ...pageMetadata({ title: SHOP_TITLE, description: SHOP_DESCRIPTION, path: "/products" }), ...NO_INDEX };
+  }
+
+  // Category and fresh/frozen views are real landing pages, e.g. frozen protein.
+  if (category) {
+    const categories = await getCategories().catch(() => []);
+    const name = categories.find((c) => c.slug === category)?.name;
+    if (name) {
+      const kind = storage === "frozen" ? "Frozen " : storage === "chilled" ? "Fresh " : "";
+      const label = `${kind}${kind ? name.toLowerCase() : name}`;
+      const query = `category=${category}${isFrozenOrFresh ? `&storage=${storage}` : ""}`;
+      return pageMetadata({
+        title: `${label} delivered in Nigeria`,
+        description: `Shop ${label.toLowerCase()} on NaijaFresh, cleaned, hygienically packed and delivered to your door.`,
+        path: `/products?${query}`,
+      });
+    }
+  }
+
+  return pageMetadata({ title: SHOP_TITLE, description: SHOP_DESCRIPTION, path: "/products" });
 }
 
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {

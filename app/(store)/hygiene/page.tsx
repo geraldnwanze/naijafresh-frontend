@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 
 import { ButtonLink } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/site";
 import { HYGIENE_CREDENTIALS, HYGIENE_PILLARS, STORAGE_TIPS } from "@/lib/hygiene";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Our hygiene promise",
   description:
     "How NaijaFresh keeps your food clean and safe: sourced fresh, washed and cleaned, prepared and packed in a hygienic kitchen, labelled, and kept at the right temperature.",
-};
+  path: "/hygiene",
+});
 
 export default function HygienePage() {
   return (

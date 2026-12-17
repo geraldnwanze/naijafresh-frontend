@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 import { Providers } from "@/components/providers";
 import { getCurrentUser } from "@/lib/session";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
 import "./globals.css";
 
@@ -12,16 +13,18 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700", "800"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+export const viewport: Viewport = {
+  themeColor: "#0b3d2e",
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "NaijaFresh | Fresh Nigerian Ingredients & Ready-to-Cook Meals",
-    template: "%s | NaijaFresh",
+    default: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Shop fresh Nigerian foodstuff, local spices and ready-to-cook meal kits, washed and hygienically packed, delivered to your door.",
+  description: SITE_DESCRIPTION,
   keywords: [
     "Nigerian food delivery",
     "meal kits Nigeria",
@@ -31,19 +34,19 @@ export const metadata: Metadata = {
     "buy crayfish online",
     "hygienic food delivery",
   ],
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    siteName: "NaijaFresh",
-    title: "NaijaFresh | Fresh Nigerian Ingredients & Ready-to-Cook Meals",
-    description:
-      "Fresh ingredients, local spices and ready-to-cook meals delivered to your door.",
-    url: siteUrl,
+    siteName: SITE_NAME,
+    locale: "en_NG",
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "NaijaFresh",
-    description:
-      "Fresh ingredients, local spices and ready-to-cook meals delivered to your door.",
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
   },
 };
 
