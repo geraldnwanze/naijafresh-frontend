@@ -15,6 +15,7 @@ import { SYSTEM_LINKS } from "./system/system-nav";
 const LINKS = [
   { href: "/admin", label: "Dashboard", icon: "📊", exact: true },
   { href: "/admin/orders", label: "Orders", icon: "🧾" },
+  { href: "/admin/savings", label: "Savings plans", icon: "🐖" },
   { href: "/admin/products", label: "Products", icon: "🥕" },
   { href: "/admin/categories", label: "Categories", icon: "🗂️" },
   { href: "/admin/inventory", label: "Inventory", icon: "📦" },

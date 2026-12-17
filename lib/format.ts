@@ -83,6 +83,10 @@ const STATUS_STYLES: Record<string, string> = {
   paid: "bg-emerald-100 text-emerald-800",
   failed: "bg-rose-100 text-rose-700",
   refunded: "bg-zinc-200 text-zinc-700",
+  active: "bg-amber-100 text-amber-800",
+  paid_up: "bg-emerald-100 text-emerald-800",
+  ordered: "bg-sky-100 text-sky-800",
+  overdue: "bg-rose-100 text-rose-700",
 };
 
 export function statusBadgeClass(status: string): string {

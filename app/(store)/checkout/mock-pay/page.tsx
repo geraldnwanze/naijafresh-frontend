@@ -31,7 +31,7 @@ function MockPay() {
     if (!token || !reference) return;
     setStatus("processing");
     try {
-      const res = await apiFetch<{ paid: boolean; order: Order }>("/payments/verify", {
+      const res = await apiFetch<{ paid: boolean; order: Order | null; plan_reference: string | null }>("/payments/verify", {
         method: "POST",
         token,
         body: { reference, mock_outcome: outcome },
@@ -39,7 +39,10 @@ function MockPay() {
       if (res.paid) {
         track("payment_completed", { reference });
         setStatus("paid");
-        setTimeout(() => router.replace(`/orders/${res.order.id}?paid=1`), 900);
+        setTimeout(
+          () => router.replace(res.plan_reference ? `/savings/${res.plan_reference}?paid=1` : `/orders/${res.order?.id}?paid=1`),
+          900,
+        );
       } else {
         setStatus("failed");
       }
@@ -83,7 +86,7 @@ function MockPay() {
         )}
         {status === "paid" && (
           <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-            Payment successful. Taking you to your order…
+            Payment successful. Taking you back…
           </p>
         )}
 

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { ProductImage } from "@/components/product-image";
 import { HygieneAssurance } from "@/components/hygiene/hygiene-assurance";
+import { InstallmentPlanPicker } from "@/components/installment-plan-picker";
 import { ProductPurchasePanel } from "@/components/product-purchase-panel";
 import { Badge } from "@/components/ui/badge";
 import { ApiError } from "@/lib/api";
@@ -80,6 +81,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
           <div className="mt-6">
             <ProductPurchasePanel product={product} />
+            <InstallmentPlanPicker product={product} />
           </div>
 
           <HygieneAssurance product={product} />

@@ -18,6 +18,12 @@ function parsePieceOptions(raw: string): number[] | null {
   return nums.length ? nums : null;
 }
 
+/** "3, 6, 12" → [3, 6, 12]; empty means the pack cannot be paid in installments. */
+function parseInstallmentMonths(raw: string): number[] | null {
+  const nums = raw.split(",").map((t) => Number(t.trim())).filter((n) => Number.isInteger(n) && n >= 2);
+  return nums.length ? [...new Set(nums)] : null;
+}
+
 /** Stock is stored in grams for weight-sold products; the form edits it in kg. */
 function gramsToKg(grams: number | null | undefined): string {
   return grams == null ? "" : String(Number((grams / 1000).toFixed(3)));
@@ -65,6 +71,8 @@ export function ProductForm({
     // Proteins the customer can ask to have cut; options are comma separated piece counts.
     offers_cutting: product?.offers_cutting ?? false,
     cut_piece_options: (product?.cut_piece_options ?? []).join(", "),
+    // Food packs only: month counts the pack can be paid off over, comma separated.
+    installment_months: (product?.installment_options ?? []).map((o) => o.months).join(", "),
     name: product?.name ?? "",
     description: product?.description ?? "",
     price_naira: product ? String(product.price_kobo / 100) : "",
@@ -139,6 +147,7 @@ export function ProductForm({
             unit: form.unit,
             stock_quantity: Number(form.stock_quantity),
           }),
+      installment_months: isPack ? parseInstallmentMonths(form.installment_months) : null,
       is_available: form.is_available,
       is_featured: form.is_featured,
       preparation_type: form.preparation_type || null,
@@ -332,6 +341,21 @@ export function ProductForm({
               )}
             </div>
           </>
+        )}
+        {form.type === "food_pack" && (
+          <div className="sm:col-span-2">
+            <Field
+              label="Installment plans (months)"
+              hint="Comma separated, e.g. 3, 6, 12. Leave empty to sell this pack only as a one-off purchase."
+              error={errors.installment_months?.[0]}
+            >
+              <Input
+                value={form.installment_months}
+                onChange={(e) => set("installment_months", e.target.value)}
+                placeholder="3, 6, 12"
+              />
+            </Field>
+          </div>
         )}
         <Field label="Preparation">
           <Select value={form.preparation_type} onChange={(e) => set("preparation_type", e.target.value)}>

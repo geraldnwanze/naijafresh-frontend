@@ -183,6 +183,9 @@ export default function AccountPage() {
           <Link href="/orders" className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline">
             View my orders →
           </Link>
+          <Link href="/savings" className="mt-2 block text-sm font-semibold text-brand-700 hover:underline">
+            My savings plans →
+          </Link>
         </section>
 
         <section className="rounded-card border border-black/5 bg-white p-5">
