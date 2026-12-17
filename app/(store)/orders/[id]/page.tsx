@@ -80,6 +80,7 @@ export default async function OrderDetailPage({ params }: { params: Params }) {
                   <span>
                     <span className="font-medium text-ink">{item.name}</span>
                     {item.variant_name ? <span className="text-ink-soft"> · {item.variant_name}</span> : null}
+                    {item.cut_pieces ? <span className="text-ink-soft"> · cut into {item.cut_pieces} pieces</span> : null}
                     <span className="block text-xs text-ink-soft">
                       {item.sold_by === "weight"
                         ? `${item.quantity_label} × ${item.unit_price} / kg`

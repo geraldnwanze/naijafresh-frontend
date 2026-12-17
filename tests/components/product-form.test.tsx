@@ -75,6 +75,18 @@ describe("ProductForm", () => {
     });
   });
 
+  it("sends the cutting switch and parsed piece options for weight-sold products", async () => {
+    render(<ProductForm categories={[category(7, "Protein")]} onSaved={() => {}} onCancel={() => {}} />);
+
+    await userEvent.selectOptions(screen.getByLabelText(/^How is it sold/), "weight");
+    await fillRequired();
+    await userEvent.click(screen.getByLabelText(/Offer cutting/));
+    await userEvent.type(screen.getByLabelText(/^Piece options/), "6, 10 ,x, 12");
+    await userEvent.click(screen.getByRole("button", { name: "Create product" }));
+
+    expect(apiFetch.mock.calls[0][1].body).toMatchObject({ offers_cutting: true, cut_piece_options: [6, 10, 12] });
+  });
+
   it("forces food packs to per-pack, room temperature and sends the contents list", async () => {
     render(<ProductForm categories={[category(7, "Packs")]} onSaved={() => {}} onCancel={() => {}} />);
 

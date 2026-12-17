@@ -22,6 +22,9 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
   );
   // Items: a count. Weight-sold: grams (starts at the product minimum).
   const [quantity, setQuantity] = useState(defaultQuantity(product));
+  // Proteins can be cut on request: null = leave whole, otherwise the piece count.
+  const canCut = !!product.offers_cutting && (product.cut_piece_options?.length ?? 0) > 0;
+  const [cutPieces, setCutPieces] = useState<number | null>(null);
 
   const selectedVariant: ProductVariant | null = variants.find((v) => v.id === variantId) ?? null;
   // Per item, or per kg for weight-sold products.
@@ -34,7 +37,7 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
       toast(`${product.name} is currently unavailable`, "error");
       return;
     }
-    addItem(product, { variant: selectedVariant, quantity });
+    addItem(product, { variant: selectedVariant, quantity, cutPieces: canCut ? cutPieces : null });
     toast(
       byWeight
         ? `Added ${formatWeight(quantity)} of ${product.name} to cart`
@@ -98,6 +101,39 @@ export function ProductPurchasePanel({ product }: { product: Product }) {
           <p className="mt-1 text-sm text-ink-soft">{product.in_stock ? "In stock" : "Out of stock"}</p>
         )}
       </div>
+
+      {canCut && (
+        <div className="mt-4">
+          <label className="flex items-center gap-2 text-sm font-medium text-ink">
+            <input
+              type="checkbox"
+              className="accent-brand-700"
+              checked={cutPieces !== null}
+              onChange={(e) => setCutPieces(e.target.checked ? (product.cut_piece_options?.[0] ?? null) : null)}
+            />
+            Cut it for me
+          </label>
+          {cutPieces !== null && (
+            <div className="mt-2 flex items-center gap-2 text-sm">
+              <label htmlFor={`pieces-${product.id}`} className="text-ink-soft">
+                Number of pieces
+              </label>
+              <select
+                id={`pieces-${product.id}`}
+                value={cutPieces}
+                onChange={(e) => setCutPieces(Number(e.target.value))}
+                className="rounded-lg border border-black/15 bg-white px-2 py-1.5"
+              >
+                {product.cut_piece_options?.map((n) => (
+                  <option key={n} value={n}>
+                    {n} pieces
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+      )}
 
       <Button className="mt-5" fullWidth size="lg" onClick={handleAdd} disabled={disabled}>
         {disabled ? "Currently unavailable" : `Add to cart · ${formatNaira(totalKobo)}`}

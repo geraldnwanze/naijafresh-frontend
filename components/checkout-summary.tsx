@@ -13,10 +13,11 @@ export function CheckoutSummary({ cart, loading }: { cart: PricedCart | null; lo
         <>
           <ul className="mt-4 divide-y divide-black/5 text-sm">
             {cart.lines.map((line) => (
-              <li key={`${line.product_id}-${line.variant_id ?? "base"}`} className="flex justify-between gap-3 py-2">
+              <li key={`${line.product_id}-${line.variant_id ?? "base"}-${line.cut_pieces ?? "whole"}`} className="flex justify-between gap-3 py-2">
                 <span className="text-ink-soft">
                   {line.quantity_label} × {line.name}
                   {line.variant_name ? ` (${line.variant_name})` : ""}
+                  {line.cut_pieces ? <span className="ml-1">· cut into {line.cut_pieces} pieces</span> : null}
                   {line.storage_type === "frozen" && <span className="ml-1 text-sky-700">· ❄️ frozen</span>}
                   {!line.in_stock && <span className="ml-1 text-rose-600">· unavailable</span>}
                 </span>

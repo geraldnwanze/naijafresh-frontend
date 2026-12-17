@@ -66,6 +66,7 @@ export default function CartPage() {
                     </Link>
                     <p className="text-xs text-ink-soft">
                       {line.variantName ? `${line.variantName} · ` : ""}
+                      {line.cutPieces ? `Cut into ${line.cutPieces} pieces · ` : ""}
                       {line.soldBy === "weight" ? `${formatNaira(line.unitPriceKobo)} / kg` : `per ${line.unit}`}
                       {line.storageType === "frozen" ? " · ❄️ frozen" : ""}
                     </p>

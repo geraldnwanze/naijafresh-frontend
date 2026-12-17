@@ -16,6 +16,8 @@ export interface CartLine {
   imageUrl: string | null;
   variantId: number | null;
   variantName: string | null;
+  /** Pieces to cut the item into; null = leave whole. */
+  cutPieces: number | null;
   /** Price per item, or per kg for weight-sold products. */
   unitPriceKobo: number;
   /** Item count, or grams for weight-sold products. */
@@ -35,20 +37,20 @@ interface CartContextValue {
   subtotalKobo: number;
   hasFrozen: boolean;
   /** `quantity` is an item count, or grams for weight-sold products (defaults to the minimum). */
-  addItem: (product: Product, opts?: { variant?: ProductVariant | null; quantity?: number }) => void;
+  addItem: (product: Product, opts?: { variant?: ProductVariant | null; quantity?: number; cutPieces?: number | null }) => void;
   setQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
   clear: () => void;
   /** Payload for POST /cart/price and POST /orders */
-  toApiItems: () => { product_id: number; variant_id: number | null; quantity: number }[];
+  toApiItems: () => { product_id: number; variant_id: number | null; cut_pieces: number | null; quantity: number }[];
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 // v2: weight-based lines (quantity in grams). Older carts used plain counts and are discarded.
 const STORAGE_KEY = "nf_cart_v2";
 
-function lineKey(productId: number, variantId: number | null): string {
-  return `${productId}:${variantId ?? "base"}`;
+function lineKey(productId: number, variantId: number | null, cutPieces: number | null): string {
+  return `${productId}:${variantId ?? "base"}${cutPieces ? `:cut${cutPieces}` : ""}`;
 }
 
 function clampQuantity(line: Pick<CartLine, "soldBy" | "maxGrams">, quantity: number): number {
@@ -86,7 +88,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const variant = opts.variant ?? null;
     const byWeight = product.sold_by === "weight";
     const quantity = Math.max(1, opts.quantity ?? defaultQuantity(product));
-    const key = lineKey(product.id, variant?.id ?? null);
+    const cutPieces = product.offers_cutting ? (opts.cutPieces ?? null) : null;
+    const key = lineKey(product.id, variant?.id ?? null, cutPieces);
     const unitPriceKobo = product.price_kobo + (variant?.price_delta_kobo ?? 0);
 
     const fresh: CartLine = {
@@ -99,6 +102,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       imageUrl: product.image_url,
       variantId: variant?.id ?? null,
       variantName: variant?.name ?? null,
+      cutPieces,
       unitPriceKobo,
       quantity,
       soldBy: product.sold_by,
@@ -145,6 +149,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       lines.map((l) => ({
         product_id: l.productId,
         variant_id: l.variantId,
+        cut_pieces: l.cutPieces ?? null,
         quantity: l.quantity,
       })),
     [lines],

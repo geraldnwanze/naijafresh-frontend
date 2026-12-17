@@ -12,6 +12,12 @@ import type { Category, Product } from "@/lib/types";
 
 const STEP_OPTIONS = [100, 250, 500, 1000];
 
+/** "6, 8,10" → [6, 8, 10]; empty means use the store's default list. */
+function parsePieceOptions(raw: string): number[] | null {
+  const nums = raw.split(",").map((t) => Number(t.trim())).filter((n) => Number.isInteger(n) && n > 1);
+  return nums.length ? nums : null;
+}
+
 /** Stock is stored in grams for weight-sold products; the form edits it in kg. */
 function gramsToKg(grams: number | null | undefined): string {
   return grams == null ? "" : String(Number((grams / 1000).toFixed(3)));
@@ -56,6 +62,9 @@ export function ProductForm({
     weight_step_grams: String(product?.weight?.step_grams ?? 500),
     min_weight_kg: gramsToKg(product?.weight?.min_grams ?? 500),
     max_weight_kg: gramsToKg(product?.weight?.max_grams),
+    // Proteins the customer can ask to have cut; options are comma separated piece counts.
+    offers_cutting: product?.offers_cutting ?? false,
+    cut_piece_options: (product?.cut_piece_options ?? []).join(", "),
     name: product?.name ?? "",
     description: product?.description ?? "",
     price_naira: product ? String(product.price_kobo / 100) : "",
@@ -123,6 +132,8 @@ export function ProductForm({
             min_weight_grams: kgToGrams(form.min_weight_kg),
             max_weight_grams: form.max_weight_kg ? kgToGrams(form.max_weight_kg) : null,
             stock_quantity: kgToGrams(form.stock_quantity),
+            offers_cutting: form.offers_cutting,
+            cut_piece_options: form.offers_cutting ? parsePieceOptions(form.cut_piece_options) : null,
           }
         : {
             unit: form.unit,
@@ -296,6 +307,30 @@ export function ProductForm({
                 onChange={(e) => set("max_weight_kg", e.target.value)}
               />
             </Field>
+            <div className="sm:col-span-2">
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={form.offers_cutting}
+                  onChange={(e) => set("offers_cutting", e.target.checked)}
+                  className="accent-brand-700"
+                />
+                Offer cutting (customer picks the number of pieces)
+              </label>
+              {form.offers_cutting && (
+                <Field
+                  label="Piece options"
+                  hint="Comma separated. Leave empty for 4, 6, 8, 10, 12, 16."
+                  error={errors.cut_piece_options?.[0]}
+                >
+                  <Input
+                    value={form.cut_piece_options}
+                    onChange={(e) => set("cut_piece_options", e.target.value)}
+                    placeholder="4, 6, 8, 10, 12, 16"
+                  />
+                </Field>
+              )}
+            </div>
           </>
         )}
         <Field label="Preparation">
