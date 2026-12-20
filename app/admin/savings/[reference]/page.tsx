@@ -20,6 +20,7 @@ export default function AdminSavingsDetailPage({ params }: { params: Promise<{ r
   const { toast } = useToast();
   const { data, loading, error, refetch } = useApi<{ data: ContributionPlan }>(`/admin/contribution-plans/${reference}`);
   const [recording, setRecording] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   if (loading) return <AdminOrderSkeleton />;
   if (error || !data) return <ErrorState message={error ?? undefined} />;
@@ -46,6 +47,54 @@ export default function AdminSavingsDetailPage({ params }: { params: Promise<{ r
     }
   }
 
+  async function cancelPlan() {
+    if (!token) return;
+    const reason = window.prompt(
+      `Cancel ${plan.reference}? ${plan.paid_kobo > 0 ? `${plan.paid} will be owed back to the customer. ` : ""}Add a reason (optional), then OK.`,
+      "",
+    );
+    if (reason === null) return;
+
+    setBusy(true);
+    try {
+      await apiFetch(`/admin/contribution-plans/${reference}/cancel`, {
+        method: "POST",
+        token,
+        body: { reason: reason.trim() || null },
+      });
+      toast("Plan cancelled.", "success");
+      refetch();
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : "Could not cancel the plan.", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function recordRefund() {
+    if (!token) return;
+    const note = window.prompt(
+      `Record ${plan.refund_due} as refunded to ${plan.customer?.name ?? "the customer"}. You send the money yourself. Add a note such as the transfer reference (optional), then OK.`,
+      "",
+    );
+    if (note === null) return;
+
+    setBusy(true);
+    try {
+      await apiFetch(`/admin/contribution-plans/${reference}/refund`, {
+        method: "POST",
+        token,
+        body: { note: note.trim() || null },
+      });
+      toast("Refund recorded.", "success");
+      refetch();
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : "Could not record the refund.", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div>
       <Link href="/admin/savings" className="text-sm text-brand-700 hover:underline">← All savings plans</Link>
@@ -58,6 +107,25 @@ export default function AdminSavingsDetailPage({ params }: { params: Promise<{ r
       <p className="mt-1 text-sm text-ink-soft">
         {plan.product.name} · {plan.customer?.name} ({plan.customer?.email}) · started {formatDate(plan.created_at)}
       </p>
+
+      {plan.fulfilment_issue && (
+        <p role="alert" className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {plan.fulfilment_issue} Restock it, or cancel the plan and refund the customer.
+        </p>
+      )}
+
+      {plan.status === "cancelled" && (
+        <p role="status" data-testid="plan-cancelled" className="mt-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          Cancelled{plan.cancelled_at ? ` on ${formatDate(plan.cancelled_at)}` : ""}
+          {plan.cancellation_reason ? `: “${plan.cancellation_reason}”` : ""}.{" "}
+          {plan.refund_due_kobo > 0
+            ? `${plan.refund_due} still to refund.`
+            : plan.refunded_kobo > 0
+              ? `Fully refunded (${plan.refunded}).`
+              : "Nothing was paid, so no refund is needed."}
+          {plan.refund_note ? ` Note: ${plan.refund_note}` : ""}
+        </p>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <section className="rounded-card border border-black/5 bg-white p-5">
@@ -98,6 +166,19 @@ export default function AdminSavingsDetailPage({ params }: { params: Promise<{ r
               <Button className="mt-4" fullWidth variant="outline" onClick={recordPayment} disabled={recording}>
                 {recording ? "Recording…" : `Record bank transfer for installment ${next.number}`}
               </Button>
+            )}
+            {plan.can_cancel && (
+              <Button className="mt-3" fullWidth variant="outline" onClick={cancelPlan} disabled={busy}>
+                Cancel plan
+              </Button>
+            )}
+            {plan.refund_due_kobo > 0 && (
+              <Button className="mt-4" fullWidth onClick={recordRefund} disabled={busy}>
+                {busy ? "Saving…" : `Record ${plan.refund_due} refund`}
+              </Button>
+            )}
+            {plan.refunded_kobo > 0 && (
+              <p className="mt-3 flex justify-between text-sm"><span className="text-ink-soft">Refunded</span><span>{plan.refunded}</span></p>
             )}
             {plan.order_reference && (
               <p className="mt-4 text-sm text-ink-soft">Delivered as order {plan.order_reference}.</p>

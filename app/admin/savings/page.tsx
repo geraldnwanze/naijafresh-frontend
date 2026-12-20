@@ -17,6 +17,8 @@ const FILTERS = [
   { value: "active", label: "Paying" },
   { value: "paid_up", label: "Paid up, awaiting delivery" },
   { value: "ordered", label: "Ordered" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "refund_due", label: "Refund due" },
 ];
 
 export default function AdminSavingsPage() {
@@ -32,6 +34,7 @@ export default function AdminSavingsPage() {
   const path = useMemo(() => {
     const p = new URLSearchParams({ per_page: "50" });
     if (filter === "overdue") p.set("overdue", "1");
+    else if (filter === "refund_due") p.set("refund_due", "1");
     else if (filter) p.set("status", filter);
     if (debounced) p.set("search", debounced);
     return `/admin/contribution-plans?${p.toString()}`;
@@ -96,6 +99,8 @@ export default function AdminSavingsPage() {
                     <td className="px-4 py-2">
                       <Badge tone={plan.status}>{plan.status_label}</Badge>
                       {plan.has_overdue && <Badge tone="overdue" className="ml-1">Overdue</Badge>}
+                      {plan.refund_due_kobo > 0 && <Badge tone="overdue" className="ml-1">Refund due</Badge>}
+                      {plan.fulfilment_issue && <Badge tone="active" className="ml-1">Pack short</Badge>}
                     </td>
                     <td className="px-4 py-2 text-right font-semibold">{plan.paid} / {plan.total}</td>
                   </tr>
