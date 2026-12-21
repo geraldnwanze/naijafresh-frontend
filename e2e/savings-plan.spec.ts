@@ -49,3 +49,40 @@ test.describe("savings plans for admins", () => {
     await expect(page.getByRole("heading", { name: "Savings plans" })).toBeVisible();
   });
 });
+
+test.describe("cancelling a savings plan", () => {
+  test("the customer cancels after paying, then staff record the refund", async ({ page, browser }) => {
+    await signIn(page, DEMO.customer);
+    await page.goto("/products/starter-food-pack");
+    await page.getByRole("radio", { name: "3 months" }).click();
+    await page.getByRole("button", { name: "Start a savings plan" }).click();
+    await expect(page).toHaveURL(/\/savings\/NFS-/);
+    const reference = new URL(page.url()).pathname.split("/").pop()!;
+
+    await page.getByRole("button", { name: /^Pay installment 1/ }).click();
+    await page.getByRole("button", { name: "Approve payment" }).click();
+    await expect(page).toHaveURL(/\/savings\/NFS-.*paid=1/);
+
+    // Cancelling asks first, then the plan says a refund is on its way and can no longer be paid.
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Cancel this plan" }).click();
+    await expect(page.getByTestId("plan-cancelled")).toContainText("We will refund");
+    await expect(page.getByRole("button", { name: /^Pay installment/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Cancel this plan" })).toHaveCount(0);
+
+    // Staff see the refund owed, record it, and it clears.
+    const staff = await browser.newContext();
+    const admin = await staff.newPage();
+    await signIn(admin, DEMO.admin, `/admin/savings/${reference}`);
+    await expect(admin.getByTestId("plan-cancelled")).toContainText("still to refund");
+
+    admin.once("dialog", (dialog) => dialog.accept("Transfer ref 123"));
+    await admin.getByRole("button", { name: /^Record .* refund$/ }).click();
+    await expect(admin.getByTestId("plan-cancelled")).toContainText("Fully refunded");
+    await expect(admin.getByTestId("plan-cancelled")).toContainText("Transfer ref 123");
+    await staff.close();
+
+    await page.reload();
+    await expect(page.getByTestId("plan-cancelled")).toContainText("has been refunded");
+  });
+});

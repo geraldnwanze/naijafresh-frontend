@@ -60,6 +60,40 @@ function PayNextButton({ plan }: { plan: ContributionPlan }) {
   );
 }
 
+function CancelPlan({ plan, onCancelled }: { plan: ContributionPlan; onCancelled: () => void }) {
+  const { token } = useAuth();
+  const { toast } = useToast();
+  const [cancelling, setCancelling] = useState(false);
+
+  async function cancel() {
+    if (!token) return;
+    const refund = plan.paid_kobo > 0 ? ` We will refund the ${plan.paid} you have paid.` : "";
+    if (!window.confirm(`Cancel this savings plan?${refund} This cannot be undone.`)) return;
+
+    setCancelling(true);
+    try {
+      await apiFetch(`/contribution-plans/${plan.reference}/cancel`, { method: "POST", token });
+      toast("Your savings plan has been cancelled.", "success");
+      onCancelled();
+    } catch (error) {
+      toast(error instanceof ApiError ? error.message : "Could not cancel the plan. Please try again.", "error");
+    } finally {
+      setCancelling(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={cancel}
+      disabled={cancelling}
+      className="mt-3 w-full text-center text-xs text-rose-700 hover:underline disabled:opacity-60"
+    >
+      {cancelling ? "Cancelling…" : "Cancel this plan"}
+    </button>
+  );
+}
+
 function DeliveryForm({ plan, onOrdered }: { plan: ContributionPlan; onOrdered: (order: Order) => void }) {
   const { user, token } = useAuth();
   const { toast } = useToast();
@@ -234,6 +268,24 @@ function PlanDetail() {
         {plan.reference} · started {formatDate(plan.created_at)}
       </p>
 
+      {plan.status === "cancelled" && (
+        <p role="status" data-testid="plan-cancelled" className="mt-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          This plan was cancelled{plan.cancelled_at ? ` on ${formatDate(plan.cancelled_at)}` : ""}.{" "}
+          {plan.refund_due_kobo > 0
+            ? `We will refund ${plan.refund_due}${plan.refunded_kobo > 0 ? ` (${plan.refunded} already sent)` : ""}, and let you know once it has been sent.`
+            : plan.refunded_kobo > 0
+              ? `${plan.refunded} has been refunded.`
+              : "Nothing had been paid, so there is nothing to refund."}
+        </p>
+      )}
+
+      {plan.fulfilment_issue && (
+        <p role="alert" className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {plan.fulfilment_issue} We are sorting it out and will contact you. You can keep paying, or cancel for a full
+          refund of what you have paid.
+        </p>
+      )}
+
       {params.get("paid") === "1" && (
         <p className="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           Payment received. Thank you!
@@ -242,7 +294,7 @@ function PlanDetail() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
-          {plan.can_choose_delivery && (
+          {plan.can_choose_delivery && !plan.fulfilment_issue && (
             <DeliveryForm
               plan={plan}
               onOrdered={(order) => router.push(`/orders/${order.id}?placed=1`)}
@@ -303,6 +355,7 @@ function PlanDetail() {
                   under <Link href="/orders" className="text-brand-700 hover:underline">My orders</Link>.
                 </p>
               )}
+              {plan.can_cancel && <CancelPlan plan={plan} onCancelled={refetch} />}
             </div>
           </section>
           <button type="button" onClick={refetch} className="text-xs text-ink-soft hover:underline">

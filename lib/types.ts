@@ -122,7 +122,7 @@ export interface InstallmentOption {
   total: string;
 }
 
-export type ContributionPlanStatus = "active" | "paid_up" | "ordered";
+export type ContributionPlanStatus = "active" | "paid_up" | "ordered" | "cancelled";
 
 export interface ContributionInstallment {
   number: number;
@@ -155,6 +155,19 @@ export interface ContributionPlan {
   has_overdue: boolean;
   next_installment: ContributionInstallment | null;
   can_choose_delivery: boolean;
+  can_cancel: boolean;
+  /** Why the pack can't be handed over today (for example out of stock), while the plan can still be cancelled. */
+  fulfilment_issue: string | null;
+  cancelled_at: string | null;
+  cancellation_reason: string | null;
+  refunded_kobo: number;
+  refunded: string;
+  /** What is still owed back to the customer on a cancelled plan. */
+  refund_due_kobo: number;
+  refund_due: string;
+  refunded_at: string | null;
+  /** Admin responses only. */
+  refund_note?: string | null;
   order_reference?: string | null;
   installments: ContributionInstallment[];
   /** Admin responses only. */
