@@ -9,6 +9,7 @@ import { SearchBox } from "@/components/search-box";
 import { ShopMenu } from "@/components/shop-menu";
 
 const NAV_LINKS = [
+  { href: "/savings", label: "Savings" },
   { href: "/hygiene", label: "Hygiene" },
   { href: "/#how-it-works", label: "How it works" },
 ];
