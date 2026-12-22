@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { ProductImage } from "@/components/product-image";
 import { HygieneAssurance } from "@/components/hygiene/hygiene-assurance";
+import { InstallmentLink } from "@/components/installment-link";
 import { InstallmentPlanPicker } from "@/components/installment-plan-picker";
 import { ProductPurchasePanel } from "@/components/product-purchase-panel";
 import { Badge } from "@/components/ui/badge";
@@ -84,6 +85,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </p>
 
           <div className="mt-6">
+            <InstallmentLink product={product} className="mb-3 inline-block" />
             <ProductPurchasePanel product={product} />
             <InstallmentPlanPicker product={product} />
           </div>

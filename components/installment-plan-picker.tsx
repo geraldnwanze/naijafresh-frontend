@@ -48,7 +48,7 @@ export function InstallmentPlanPicker({ product }: { product: Product }) {
   }
 
   return (
-    <div className="mt-4 rounded-card border border-brand-200 bg-brand-50 p-5" data-testid="installment-picker">
+    <div id="installments" className="mt-4 scroll-mt-24 rounded-card border border-brand-200 bg-brand-50 p-5" data-testid="installment-picker">
       <h2 className="text-base font-bold text-brand-800">Pay in installments</h2>
       <p className="mt-1 text-sm text-ink-soft">
         Spread the cost over a few months. We deliver once the last installment is paid.

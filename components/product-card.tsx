@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { AddToCartButton } from "@/components/add-to-cart-button";
+import { InstallmentLink } from "@/components/installment-link";
 import { PriceDisplay } from "@/components/price-display";
 import { ProductImage } from "@/components/product-image";
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +51,7 @@ export function ProductCard({ product }: { product: Product }) {
 
         <div className="mt-3">
           <AddToCartButton product={product} fullWidth />
+          <InstallmentLink product={product} className="mt-2 block text-center" />
         </div>
       </div>
     </div>

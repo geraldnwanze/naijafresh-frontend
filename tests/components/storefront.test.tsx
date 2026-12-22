@@ -49,6 +49,33 @@ describe("ProductCard", () => {
     expect(screen.getByText(/sold by weight · from 1 kg/)).toBeInTheDocument();
     expect(screen.getByText("/ kg")).toBeInTheDocument();
   });
+
+  it("offers the monthly plan beside add to cart, only when the pack has one and is in stock", () => {
+    const option = (months: number, monthly_kobo: number) => ({
+      months,
+      monthly_kobo,
+      first_kobo: monthly_kobo,
+      monthly: "",
+      total_kobo: monthly_kobo * months,
+      total: "",
+    });
+    const pack = makeProduct({
+      slug: "family-pack",
+      is_food_pack: true,
+      installment_options: [option(3, 1_200_000), option(12, 300_000)],
+    });
+
+    const { unmount } = renderWithStore(<ProductCard product={pack} />);
+
+    expect(screen.getByRole("link", { name: /pay monthly from ₦3,000/i })).toHaveAttribute(
+      "href",
+      "/products/family-pack#installments",
+    );
+
+    unmount();
+    renderWithStore(<ProductCard product={makeProduct()} />);
+    expect(screen.queryByRole("link", { name: /pay monthly/i })).not.toBeInTheDocument();
+  });
 });
 
 describe("ProductPurchasePanel", () => {
