@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { FooterAccountLinks } from "@/components/footer-account-links";
+
 export function Footer() {
   return (
     <footer className="mt-16 border-t border-black/5 bg-brand-800 text-cream-100">
@@ -36,11 +38,7 @@ export function Footer() {
 
         <div>
           <h4 className="text-sm font-semibold uppercase tracking-wide text-cream-200/70">Account</h4>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link href="/orders" className="hover:underline">My orders</Link></li>
-            <li><Link href="/account" className="hover:underline">My account</Link></li>
-            <li><Link href="/login" className="hover:underline">Sign in</Link></li>
-          </ul>
+          <FooterAccountLinks />
         </div>
 
         <div>
