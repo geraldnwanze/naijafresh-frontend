@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 
 import { CompletePaymentButton } from "@/components/complete-payment-button";
 import { OrderStatusTimeline } from "@/components/order-status-timeline";
+import { ReportProblem } from "@/components/report-problem";
 import { Badge } from "@/components/ui/badge";
 import { ApiError } from "@/lib/api";
 import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { REPORT_WINDOW_HOURS } from "@/lib/returns";
 import { getToken, requireUser } from "@/lib/session";
 import type { Order } from "@/lib/types";
 
@@ -93,6 +95,34 @@ export default async function OrderDetailPage({ params }: { params: Params }) {
               ))}
             </ul>
           </section>
+
+          {(order.issues?.length ?? 0) > 0 || (order.reportable_item_ids?.length ?? 0) > 0 ? (
+            <section className="rounded-card border border-black/5 bg-white p-5" data-testid="order-issues">
+              <h2 className="text-lg font-bold text-brand-800">Something not right?</h2>
+              <p className="mb-3 mt-1 text-sm text-ink-soft">
+                Report bad, damaged, missing or wrong items within {REPORT_WINDOW_HOURS} hours of delivery.{" "}
+                <Link href="/returns" className="font-semibold text-brand-700 underline">Returns policy</Link>
+              </p>
+              {order.issues?.map((issue) => (
+                <div key={issue.id} className="mb-3 rounded-lg bg-cream-100 px-3 py-2 text-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium text-ink">
+                      {issue.reason_label}: {issue.items?.map((item) => item.name).join(", ")}
+                    </span>
+                    <Badge tone={issue.status}>{issue.status_label}</Badge>
+                  </div>
+                  {issue.refund_kobo > 0 && <p className="text-ink-soft">{issue.refund} refunded.</p>}
+                  {issue.resolution_note && <p className="text-ink-soft">{issue.resolution_note}</p>}
+                </div>
+              ))}
+              {(order.reportable_item_ids?.length ?? 0) > 0 && (
+                <ReportProblem
+                  orderId={order.id}
+                  items={(order.items ?? []).filter((item) => order.reportable_item_ids?.includes(item.id))}
+                />
+              )}
+            </section>
+          ) : null}
         </div>
 
         <aside className="space-y-4">

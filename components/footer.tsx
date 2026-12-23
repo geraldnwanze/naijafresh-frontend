@@ -33,6 +33,7 @@ export function Footer() {
             <li><Link href="/categories/protein" className="hover:underline">Protein</Link></li>
             <li><Link href="/products?category=protein&storage=frozen" className="hover:underline">Frozen protein</Link></li>
             <li><Link href="/hygiene" className="hover:underline">Our hygiene promise</Link></li>
+            <li><Link href="/returns" className="hover:underline">Returns and refunds</Link></li>
           </ul>
         </div>
 
