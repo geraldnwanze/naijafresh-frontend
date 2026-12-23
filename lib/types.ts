@@ -295,6 +295,37 @@ export interface Order {
   placed_at: string | null;
   created_at: string | null;
   user?: { id: number; name: string; email: string; phone?: string };
+  /** Single-order responses only. */
+  issues?: OrderIssue[];
+  report_issue_until?: string | null;
+  reportable_item_ids?: number[];
+}
+
+export interface OrderIssue {
+  id: number;
+  reason: "spoiled" | "damaged" | "missing" | "wrong";
+  reason_label: string;
+  description: string;
+  status: "open" | "refunded" | "replaced" | "rejected";
+  status_label: string;
+  items?: { id: number; name: string; quantity_label: string; line_total: string }[];
+  refund_kobo: number;
+  refund: string;
+  resolution_note: string | null;
+  created_at: string;
+  resolved_at: string | null;
+  /** Admin responses only. */
+  order?: {
+    id: number;
+    reference: string;
+    customer_name: string;
+    customer_phone: string;
+    customer_email: string;
+    payment_status: string | null;
+  };
+  /** Admin single-report view only. */
+  photos?: string[];
+  max_refund_kobo?: number;
 }
 
 export interface DeliveryWindow {

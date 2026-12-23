@@ -11,6 +11,7 @@ test.describe("storefront pages", () => {
     ["a weight-sold product", "/products/parboiled-rice"],
     ["a category", "/categories/vegetables"],
     ["hygiene promise", "/hygiene"],
+    ["returns policy", "/returns"],
     ["sign in", "/login"],
     ["sign up", "/signup"],
     ["page not found", "/no-such-page"],

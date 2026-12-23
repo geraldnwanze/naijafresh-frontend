@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -300,6 +301,10 @@ export default function CheckoutPage() {
           <Button type="submit" size="lg" fullWidth disabled={!canSubmit}>
             {submitting ? "Placing order…" : "Place order"}
           </Button>
+          <p className="text-center text-xs text-ink-soft">
+            Something wrong with your delivery? See our{" "}
+            <Link href="/returns" className="font-semibold text-brand-700 underline">returns and refunds policy</Link>.
+          </p>
         </form>
 
         <aside className="h-fit lg:sticky lg:top-24">
