@@ -33,6 +33,18 @@ export default function AdminIssuePage({ params }: { params: Promise<{ id: strin
   const max = issue.max_refund_kobo ?? 0;
   const amountKobo = amount.trim() === "" ? max : Math.round(Number(amount) * 100);
 
+  // Money goes out only up to what was paid as money; the rest is credit.
+  const wantsCredit = issue.refund_preference === "credit";
+  const moneyCap = issue.full_refund_split?.money_kobo ?? 0;
+  const moneyKobo = wantsCredit ? 0 : Math.min(amountKobo, moneyCap);
+  const creditKobo = amountKobo - moneyKobo;
+  const refundPlan = [
+    moneyKobo > 0 ? `send ${formatNaira(moneyKobo)} yourself` : "",
+    creditKobo > 0 ? `${formatNaira(creditKobo)} is added to their store credit` : "",
+  ]
+    .filter(Boolean)
+    .join(" and ");
+
   async function settle(outcome: Outcome) {
     if (!token) return;
 
@@ -41,7 +53,7 @@ export default function AdminIssuePage({ params }: { params: Promise<{ id: strin
       return;
     }
     const question = {
-      refunded: `Record ${formatNaira(amountKobo)} as refunded? You send the money yourself.`,
+      refunded: `Record ${formatNaira(amountKobo)} as refunded? You ${moneyKobo > 0 ? "" : "send nothing: "}${refundPlan}.`,
       replaced: "Tell the customer a replacement is arranged?",
       rejected: "Decline this report?",
     }[outcome];
@@ -104,6 +116,10 @@ export default function AdminIssuePage({ params }: { params: Promise<{ id: strin
         <aside className="h-fit space-y-4 rounded-card border border-black/5 bg-white p-5 text-sm">
           {issue.status === "open" ? (
             <>
+              <p className="rounded-lg bg-cream-100 px-3 py-2" data-testid="refund-plan">
+                Customer wants <strong>{wantsCredit ? "store credit" : "money back"}</strong>.
+                {amountKobo > 0 ? ` If you refund, ${refundPlan}.` : ""}
+              </p>
               <Field label="Refund amount (₦)" hint={`Up to ${formatNaira(max)}. Leave empty for the full amount.`}>
                 <Input type="number" min="1" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
               </Field>
@@ -118,6 +134,7 @@ export default function AdminIssuePage({ params }: { params: Promise<{ id: strin
             <p data-testid="issue-outcome">
               {issue.status_label}
               {issue.refund_kobo > 0 ? `: ${issue.refund}` : ""}
+              {issue.refund_credit_kobo > 0 ? ` (${issue.refund_credit} as store credit)` : ""}
               {issue.resolved_at ? ` on ${formatDate(issue.resolved_at)}` : ""}.
               {issue.resolution_note ? ` Note: ${issue.resolution_note}` : ""}
             </p>

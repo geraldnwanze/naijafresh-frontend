@@ -35,6 +35,10 @@ export default function ReturnsPage() {
         We check your report, then replace the item or refund what you paid for it. You do not have to send food back.
         We will tell you the outcome in your notifications and by email.
       </p>
+      <p className="mt-3 text-sm text-ink">
+        You choose how a refund reaches you: your money back, or store credit to spend here. Store credit can&apos;t be
+        topped up or withdrawn, and any part of an order you paid with store credit is refunded as store credit.
+      </p>
 
       <h2 className="mt-8 text-lg font-bold text-brand-800">Change of mind</h2>
       <p className="mt-3 text-sm text-ink">

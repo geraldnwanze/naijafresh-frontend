@@ -144,6 +144,12 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
               <div className="flex justify-between"><dt className="text-ink-soft">Subtotal</dt><dd>{order.subtotal}</dd></div>
               <div className="flex justify-between"><dt className="text-ink-soft">Delivery</dt><dd>{order.delivery_fee}</dd></div>
               <div className="flex justify-between font-bold text-brand-800"><dt>Total</dt><dd>{order.total}</dd></div>
+              {order.store_credit_kobo > 0 && (
+                <>
+                  <div className="flex justify-between"><dt className="text-ink-soft">Store credit</dt><dd>−{order.store_credit}</dd></div>
+                  <div className="flex justify-between font-semibold"><dt>To collect</dt><dd>{order.amount_due}</dd></div>
+                </>
+              )}
             </dl>
           </section>
         </div>

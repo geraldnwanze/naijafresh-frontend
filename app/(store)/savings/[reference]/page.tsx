@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 
 import { DeliveryWindowSelector } from "@/components/delivery-window-selector";
 import { useAuth } from "@/components/providers/auth-provider";
+import { RefundPreferenceChoice, type RefundPreference } from "@/components/refund-preference";
 import { useToast } from "@/components/providers/toast-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -64,15 +65,25 @@ function CancelPlan({ plan, onCancelled }: { plan: ContributionPlan; onCancelled
   const { token } = useAuth();
   const { toast } = useToast();
   const [cancelling, setCancelling] = useState(false);
+  const [preference, setPreference] = useState<RefundPreference>("money");
 
   async function cancel() {
     if (!token) return;
-    const refund = plan.paid_kobo > 0 ? ` We will refund the ${plan.paid} you have paid.` : "";
+    const refund =
+      plan.paid_kobo === 0
+        ? ""
+        : preference === "credit"
+          ? ` The ${plan.paid} you have paid becomes store credit.`
+          : ` We will refund the ${plan.paid} you have paid.`;
     if (!window.confirm(`Cancel this savings plan?${refund} This cannot be undone.`)) return;
 
     setCancelling(true);
     try {
-      await apiFetch(`/contribution-plans/${plan.reference}/cancel`, { method: "POST", token });
+      await apiFetch(`/contribution-plans/${plan.reference}/cancel`, {
+        method: "POST",
+        token,
+        body: { refund_preference: preference },
+      });
       toast("Your savings plan has been cancelled.", "success");
       onCancelled();
     } catch (error) {
@@ -83,14 +94,48 @@ function CancelPlan({ plan, onCancelled }: { plan: ContributionPlan; onCancelled
   }
 
   return (
-    <button
-      type="button"
-      onClick={cancel}
-      disabled={cancelling}
-      className="mt-3 w-full text-center text-xs text-rose-700 hover:underline disabled:opacity-60"
-    >
-      {cancelling ? "Cancelling…" : "Cancel this plan"}
-    </button>
+    <div className="mt-4 border-t border-black/5 pt-3">
+      {plan.paid_kobo > 0 && (
+        <RefundPreferenceChoice legend="If you cancel" value={preference} onChange={setPreference} />
+      )}
+      <button
+        type="button"
+        onClick={cancel}
+        disabled={cancelling}
+        className="mt-2 w-full text-center text-xs text-rose-700 hover:underline disabled:opacity-60"
+      >
+        {cancelling ? "Cancelling…" : "Cancel this plan"}
+      </button>
+    </div>
+  );
+}
+
+/** Takes a pending money refund as store credit instead, which happens at once. */
+function TakeAsCredit({ plan, onDone }: { plan: ContributionPlan; onDone: () => void }) {
+  const { token } = useAuth();
+  const { toast } = useToast();
+  const [busy, setBusy] = useState(false);
+
+  async function take() {
+    if (!token) return;
+    if (!window.confirm(`Add ${plan.refund_due} to your store credit instead of getting money back?`)) return;
+
+    setBusy(true);
+    try {
+      await apiFetch(`/contribution-plans/${plan.reference}/refund-as-credit`, { method: "POST", token });
+      toast("Added to your store credit.", "success");
+      onDone();
+    } catch (error) {
+      toast(error instanceof ApiError ? error.message : "Could not add the credit. Please try again.", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Button variant="outline" className="mt-3" onClick={take} disabled={busy}>
+      Take {plan.refund_due} as store credit instead
+    </Button>
   );
 }
 
@@ -278,6 +323,8 @@ function PlanDetail() {
               : "Nothing had been paid, so there is nothing to refund."}
         </p>
       )}
+
+      {plan.refund_due_kobo > 0 && <TakeAsCredit plan={plan} onDone={refetch} />}
 
       {plan.fulfilment_issue && (
         <p role="alert" className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">

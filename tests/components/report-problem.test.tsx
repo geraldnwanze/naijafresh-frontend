@@ -33,7 +33,7 @@ describe("ReportProblem", () => {
     expect(apiFetch).toHaveBeenCalledWith("/orders/3/issues", {
       method: "POST",
       token: "t",
-      body: { reason: "missing", description: "It was not in the bag.", item_ids: [7], photos: [] },
+      body: { reason: "missing", description: "It was not in the bag.", item_ids: [7], photos: [], refund_preference: "money" },
     });
   });
 });
