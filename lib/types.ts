@@ -283,6 +283,11 @@ export interface Order {
   discount: string;
   total_kobo: number;
   total: string;
+  store_credit_kobo: number;
+  store_credit: string;
+  /** The total less store credit: what is paid by the payment method. */
+  amount_due_kobo: number;
+  amount_due: string;
   items?: OrderItem[];
   has_frozen_items?: boolean;
   /** Staff only: profit on the products sold (delivery fee excluded). */
@@ -311,6 +316,9 @@ export interface OrderIssue {
   items?: { id: number; name: string; quantity_label: string; line_total: string }[];
   refund_kobo: number;
   refund: string;
+  refund_credit_kobo: number;
+  refund_credit: string;
+  refund_preference: "money" | "credit";
   resolution_note: string | null;
   created_at: string;
   resolved_at: string | null;
@@ -326,6 +334,26 @@ export interface OrderIssue {
   /** Admin single-report view only. */
   photos?: string[];
   max_refund_kobo?: number;
+  full_refund_split?: { money_kobo: number; credit_kobo: number };
+}
+
+export interface StoreCreditEntry {
+  id: number;
+  type: "refund" | "goodwill" | "spent" | "returned" | "correction";
+  type_label: string;
+  amount_kobo: number;
+  amount: string;
+  description: string;
+  order_id: number | null;
+  created_at: string;
+  /** Admin list only. */
+  customer?: { name: string; email: string };
+}
+
+export interface StoreCredit {
+  balance_kobo: number;
+  balance: string;
+  entries: StoreCreditEntry[];
 }
 
 export interface DeliveryWindow {

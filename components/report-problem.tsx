@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
+import { RefundPreferenceChoice, type RefundPreference } from "@/components/refund-preference";
 import { useToast } from "@/components/providers/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Field, Select, Textarea } from "@/components/ui/field";
@@ -22,6 +23,7 @@ export function ReportProblem({ orderId, items }: { orderId: number; items: Orde
   const [reason, setReason] = useState<string>(ISSUE_REASONS[0].value);
   const [description, setDescription] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
+  const [preference, setPreference] = useState<RefundPreference>("money");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
@@ -60,7 +62,7 @@ export function ReportProblem({ orderId, items }: { orderId: number; items: Orde
       await apiFetch(`/orders/${orderId}/issues`, {
         method: "POST",
         token,
-        body: { reason, description: description.trim(), item_ids: selected, photos },
+        body: { reason, description: description.trim(), item_ids: selected, photos, refund_preference: preference },
       });
       toast("Thank you. We have your report.", "success");
       setOpen(false);
@@ -131,6 +133,8 @@ export function ReportProblem({ orderId, items }: { orderId: number; items: Orde
           className="block w-full text-sm"
         />
       </Field>
+
+      <RefundPreferenceChoice legend="If we refund you" value={preference} onChange={setPreference} />
 
       <div className="flex gap-3">
         <Button type="submit" disabled={busy}>{busy ? "Sending…" : "Send report"}</Button>

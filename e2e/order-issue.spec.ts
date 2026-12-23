@@ -1,6 +1,18 @@
 import { expect, test } from "@playwright/test";
 
-import { API_ORIGIN, apiToken, DEMO, label, placeOrderViaApi, signIn, text } from "./helpers";
+import {
+  addFromProductPage,
+  API_ORIGIN,
+  apiToken,
+  DEMO,
+  fillDeliveryDetails,
+  label,
+  placeOrderViaApi,
+  signIn,
+  signUp,
+  text,
+  uniqueEmail,
+} from "./helpers";
 
 /** A 1x1 PNG, standing in for the customer's photo. */
 const PHOTO = Buffer.from(
@@ -40,4 +52,30 @@ test("a customer reports a bad item and staff refund it", async ({ page, request
   await page.reload();
   await expect(page.getByTestId("order-issues").filter({ visible: true })).toContainText("refunded");
   await staff.context().close();
+});
+
+test("goodwill credit from staff is spent at checkout", async ({ page, request }) => {
+  const token = await apiToken(request, DEMO.admin);
+  const headers = { Authorization: `Bearer ${token}`, Accept: "application/json" };
+  const email = uniqueEmail("credit");
+
+  await signUp(page, { name: "Credit Customer", email, password: "password123" });
+  const res = await request.post(`${API_ORIGIN}/api/v1/admin/store-credit`, {
+    headers,
+    data: { email, amount_kobo: 10_000_000, note: "Welcome." },
+  });
+  expect(res.ok(), await res.text()).toBeTruthy();
+
+  await page.goto("/account");
+  await expect(page.getByTestId("store-credit").filter({ visible: true })).toContainText("₦100,000");
+
+  await addFromProductPage(page, "waterleaf", "Waterleaf");
+  await page.goto("/checkout");
+  await fillDeliveryDetails(page);
+  await expect(page.getByTestId("amount-due")).toContainText("₦0 left to pay");
+  await page.getByRole("button", { name: "Place order" }).click();
+
+  // Credit covers it all, so there is no card page and the order is already confirmed.
+  await expect(page).toHaveURL(/\/orders\/\d+/);
+  await expect(text(page, "Confirmed").first()).toBeVisible();
 });

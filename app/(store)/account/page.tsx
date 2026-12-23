@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { useToast } from "@/components/providers/toast-provider";
+import { StoreCreditCard } from "@/components/store-credit-card";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { LoadingState } from "@/components/ui/states";
@@ -144,6 +145,10 @@ export default function AccountPage() {
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-brand-800">My account</h1>
         <Button variant="outline" size="sm" onClick={logout}>Sign out</Button>
+      </div>
+
+      <div className="mb-6">
+        <StoreCreditCard />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

@@ -134,6 +134,12 @@ export default async function OrderDetailPage({ params }: { params: Params }) {
               <div className="flex justify-between border-t border-black/10 pt-1.5 text-base font-bold text-brand-800">
                 <dt>Total</dt><dd>{order.total}</dd>
               </div>
+              {order.store_credit_kobo > 0 && (
+                <>
+                  <div className="flex justify-between"><dt className="text-ink-soft">Store credit</dt><dd>−{order.store_credit}</dd></div>
+                  <div className="flex justify-between font-semibold"><dt>To pay</dt><dd>{order.amount_due}</dd></div>
+                </>
+              )}
             </dl>
             <div className="mt-4 flex items-center justify-between text-sm">
               <span className="text-ink-soft">{order.payment_method_label}</span>

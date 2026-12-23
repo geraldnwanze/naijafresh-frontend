@@ -17,6 +17,7 @@ const LINKS = [
   { href: "/admin/orders", label: "Orders", icon: "🧾" },
   { href: "/admin/savings", label: "Savings plans", icon: "🐖" },
   { href: "/admin/issues", label: "Problem reports", icon: "🚩" },
+  { href: "/admin/store-credit", label: "Store credit", icon: "💳" },
   { href: "/admin/products", label: "Products", icon: "🥕" },
   { href: "/admin/categories", label: "Categories", icon: "🗂️" },
   { href: "/admin/inventory", label: "Inventory", icon: "📦" },

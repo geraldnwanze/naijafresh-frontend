@@ -14,7 +14,9 @@ import { Field, Input, Textarea } from "@/components/ui/field";
 
 import { apiFetch, ApiError } from "@/lib/api";
 import { track } from "@/lib/analytics";
-import type { DeliveryWindow, Order, StoreConfig } from "@/lib/types";
+import { formatNaira } from "@/lib/format";
+import type { DeliveryWindow, Order, StoreConfig, StoreCredit } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
 import { useCartPricing } from "@/lib/use-cart-pricing";
 import { CheckoutSkeleton } from "@/components/skeletons/store";
 
@@ -42,6 +44,8 @@ export default function CheckoutPage() {
   const { lines, toApiItems, clear } = useCart();
   const { toast } = useToast();
   const pricing = useCartPricing();
+  const { data: credit } = useApi<StoreCredit>("/account/store-credit");
+  const [useCredit, setUseCredit] = useState(true);
 
   const [config, setConfig] = useState<StoreConfig | null>(null);
   const [windows, setWindows] = useState<DeliveryWindow[]>([]);
@@ -138,6 +142,7 @@ export default function CheckoutPage() {
           delivery_window_id: form.delivery_window_id,
           delivery_date: form.delivery_date || null,
           payment_method: form.payment_method,
+          use_store_credit: useCredit && (credit?.balance_kobo ?? 0) > 0,
         },
       });
 
@@ -297,6 +302,24 @@ export default function CheckoutPage() {
               </p>
             )}
           </section>
+
+          {credit && credit.balance_kobo > 0 && (
+            <section className="rounded-card border border-brand-200 bg-brand-50 p-5 text-sm">
+              <label className="flex items-center gap-3 font-medium text-ink">
+                <input type="checkbox" checked={useCredit} onChange={(e) => setUseCredit(e.target.checked)} className="accent-brand-700" />
+                Use my store credit ({credit.balance})
+              </label>
+              {useCredit && pricing.data && (
+                <p className="mt-2 text-ink-soft" data-testid="amount-due">
+                  {formatNaira(Math.min(credit.balance_kobo, pricing.data.total_kobo))} from store credit,{" "}
+                  <span className="font-semibold text-ink">
+                    {formatNaira(Math.max(pricing.data.total_kobo - credit.balance_kobo, 0))} left to pay
+                  </span>
+                  .
+                </p>
+              )}
+            </section>
+          )}
 
           <Button type="submit" size="lg" fullWidth disabled={!canSubmit}>
             {submitting ? "Placing order…" : "Place order"}
