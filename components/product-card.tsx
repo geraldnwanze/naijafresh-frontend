@@ -52,8 +52,8 @@ export function ProductCard({ product }: { product: Product }) {
         {/* Pinned to the bottom, with room kept for the monthly link even when there is none, so buttons line up. */}
         <div className="mt-auto pt-3">
           <AddToCartButton product={product} fullWidth />
-          <div className="mt-2 min-h-8 text-center sm:min-h-4 lg:min-h-5">
-            <InstallmentLink product={product} className="block text-xs lg:text-sm" />
+          <div className="mt-2 min-h-8 text-center sm:min-h-4 xl:min-h-5">
+            <InstallmentLink product={product} className="block text-xs xl:text-sm" />
           </div>
         </div>
       </div>
