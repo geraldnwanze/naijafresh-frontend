@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/format";
 
+import { PRODUCT_GRID } from "@/lib/product-grid";
+
 import { ProductCardSkeleton, Skeleton } from "./states";
 
 const card = "rounded-card border border-black/5 bg-white";
@@ -40,7 +42,7 @@ export function TitleSkeleton({ subtitle = true, className }: { subtitle?: boole
 /** Same grid as <ProductGrid>, so the cards land where the skeletons were. */
 export function ProductGridSkeleton({ count = 8, className }: { count?: number; className?: string }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4", className)}>
+    <div className={cn(PRODUCT_GRID, className)}>
       {Array.from({ length: count }, (_, i) => (
         <ProductCardSkeleton key={i} />
       ))}

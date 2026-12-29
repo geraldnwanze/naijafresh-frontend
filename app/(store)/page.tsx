@@ -6,7 +6,8 @@ import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
 import { ButtonLink } from "@/components/ui/button";
 import { getCategories, getProducts } from "@/lib/catalogue";
-import { formatNaira } from "@/lib/format";
+import { cn, formatNaira } from "@/lib/format";
+import { PRODUCT_GRID } from "@/lib/product-grid";
 import { siteJsonLd } from "@/lib/site";
 
 // Rendered per request (the API is read at request time, not at build time),
@@ -120,7 +121,7 @@ export default async function HomePage() {
                 All meal kits
               </Link>
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className={cn("mt-5", PRODUCT_GRID)}>
               {mealKits.data.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -145,7 +146,7 @@ export default async function HomePage() {
                 All food packs
               </Link>
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className={cn("mt-5", PRODUCT_GRID)}>
               {foodPacks.data.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -175,7 +176,7 @@ export default async function HomePage() {
         <section className="bg-white py-12">
           <div className="container-page">
             <h2 className="text-2xl font-bold text-brand-800">Fresh picks this week</h2>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className={cn("mt-5", PRODUCT_GRID)}>
               {featured.data.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

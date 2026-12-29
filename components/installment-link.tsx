@@ -16,7 +16,7 @@ export function InstallmentLink({ product, className }: { product: Product; clas
   return (
     <Link
       href={`/products/${product.slug}#installments`}
-      className={cn("text-sm font-semibold text-brand-700 hover:underline", className)}
+      className={cn("font-semibold text-brand-700 hover:underline", className)}
     >
       🐖 Or pay monthly from {formatNaira(lowest)}
     </Link>
