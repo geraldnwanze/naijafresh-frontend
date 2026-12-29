@@ -1,3 +1,5 @@
+import { cn } from "@/lib/format";
+import { PRODUCT_GRID } from "@/lib/product-grid";
 import { ProductCardSkeleton, Skeleton } from "@/components/ui/states";
 import {
   CardListSkeleton,
@@ -68,8 +70,8 @@ export function HomeSkeleton() {
         <div className="container-page">
           <Skeleton className="h-7 w-56" />
           <Skeleton className="mt-2 h-4 w-72 max-w-full" />
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {Array.from({ length: 6 }, (_, i) => (
+          <div className={cn("mt-5", PRODUCT_GRID)}>
+            {Array.from({ length: 4 }, (_, i) => (
               <ProductCardSkeleton key={i} />
             ))}
           </div>

@@ -85,7 +85,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </p>
 
           <div className="mt-6">
-            <InstallmentLink product={product} className="mb-3 inline-block" />
+            <InstallmentLink product={product} className="mb-3 inline-block text-sm" />
             <ProductPurchasePanel product={product} />
             <InstallmentPlanPicker product={product} />
           </div>

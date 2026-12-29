@@ -30,10 +30,10 @@ export function ProductCard({ product }: { product: Product }) {
       </Link>
 
       <div className="flex flex-1 flex-col p-3">
-        <Link href={`/products/${product.slug}`} className="line-clamp-2 text-sm font-semibold text-ink hover:text-brand-700">
+        <Link href={`/products/${product.slug}`} className="line-clamp-2 min-h-10 text-sm font-semibold text-ink hover:text-brand-700">
           {product.name}
         </Link>
-        <p className="mt-0.5 text-xs text-ink-soft">
+        <p className="mt-0.5 line-clamp-2 min-h-8 text-xs text-ink-soft sm:line-clamp-1 sm:min-h-4">
           {product.is_sold_by_weight && product.weight
             ? `sold by weight · from ${formatWeight(product.weight.min_grams)}`
             : `per ${product.unit}`}
@@ -41,7 +41,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.is_food_pack && product.food_pack ? ` · ${product.food_pack.item_count} items inside` : ""}
         </p>
 
-        <div className="mt-2 flex items-center justify-between">
+        <div className="mt-2 flex min-h-6 items-center justify-between">
           <PriceDisplay
             kobo={product.price_kobo}
             compareAtKobo={product.compare_at_price_kobo}
@@ -49,9 +49,12 @@ export function ProductCard({ product }: { product: Product }) {
           />
         </div>
 
-        <div className="mt-3">
+        {/* Pinned to the bottom, with room kept for the monthly link even when there is none, so buttons line up. */}
+        <div className="mt-auto pt-3">
           <AddToCartButton product={product} fullWidth />
-          <InstallmentLink product={product} className="mt-2 block text-center" />
+          <div className="mt-2 min-h-8 text-center sm:min-h-4 lg:min-h-5">
+            <InstallmentLink product={product} className="block text-xs lg:text-sm" />
+          </div>
         </div>
       </div>
     </div>
