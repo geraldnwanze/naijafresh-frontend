@@ -50,7 +50,7 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar">
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 no-scrollbar">
         <button
           onClick={() => update("category", "")}
           className={cn(
@@ -77,7 +77,7 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
       </div>
 
       {family && subcategories.length > 0 && (
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar" role="group" aria-label={`${family.name} subcategories`}>
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 no-scrollbar" role="group" aria-label={`${family.name} subcategories`}>
           {[{ slug: family.slug, name: `All ${family.name.toLowerCase()}` }, ...subcategories].map((option) => (
             <button
               key={option.slug}
