@@ -9,7 +9,8 @@ const CATEGORY_EMOJI: Record<string, string> = {
   "spices-seasonings": "🧂",
   staples: "🍚",
   protein: "🥩",
-  "frozen-foods": "🧊",
+  "fresh-protein": "🥩",
+  "frozen-protein": "🧊",
   "meal-kits": "🍲",
   "food-boxes": "📦",
 };

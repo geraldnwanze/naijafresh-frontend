@@ -40,3 +40,27 @@ describe("ProductFilters fresh / frozen", () => {
     expect(push).toHaveBeenLastCalledWith("/products?category=protein");
   });
 });
+
+describe("subcategories", () => {
+  const protein = {
+    id: 1, name: "Protein", slug: "protein", description: null, image_url: null, position: 0, is_active: true,
+    children: [{ id: 2, name: "Frozen protein", slug: "frozen-protein", description: null, image_url: null, position: 0, is_active: true }],
+  };
+
+  it("offers them under their parent, in place of the fresh or frozen filter", async () => {
+    search = "category=protein&storage=frozen";
+    render(<ProductFilters categories={[protein]} />);
+
+    expect(screen.queryByRole("group", { name: "Fresh or frozen" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Frozen protein" }));
+    expect(push).toHaveBeenLastCalledWith("/products?category=frozen-protein");
+  });
+
+  it("keeps the parent highlighted while a subcategory is chosen", () => {
+    search = "category=frozen-protein";
+    render(<ProductFilters categories={[protein]} />);
+
+    expect(screen.getByRole("button", { name: "Protein" })).toHaveClass("bg-brand-700");
+    expect(screen.getByRole("button", { name: "Frozen protein" })).toHaveAttribute("aria-pressed", "true");
+  });
+});

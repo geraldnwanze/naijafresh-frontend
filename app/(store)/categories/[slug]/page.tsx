@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ProductGrid } from "@/components/product-grid";
@@ -41,9 +42,27 @@ export default async function CategoryPage({ params }: { params: Params }) {
   return (
     <div className="container-page py-8">
       <header className="mb-6">
+        {category.parent && (
+          <Link href={`/categories/${category.parent.slug}`} className="text-sm text-ink-soft hover:underline">
+            ← {category.parent.name}
+          </Link>
+        )}
         <h1 className="text-2xl font-bold text-brand-800">{category.name}</h1>
         {category.description && (
           <p className="mt-1 max-w-2xl text-sm text-ink-soft">{category.description}</p>
+        )}
+        {!!category.children?.length && (
+          <nav aria-label={`${category.name} subcategories`} className="mt-4 flex flex-wrap gap-2">
+            {category.children.map((child) => (
+              <Link
+                key={child.id}
+                href={`/categories/${child.slug}`}
+                className="rounded-full bg-white px-3 py-1.5 text-sm font-medium text-ink-soft ring-1 ring-black/10 hover:text-brand-700"
+              >
+                {child.name} <span className="text-xs">({child.products_count ?? 0})</span>
+              </Link>
+            ))}
+          </nav>
         )}
       </header>
       <ProductGrid products={products.data} />

@@ -23,7 +23,8 @@ describe("ShopMenu", () => {
       "/products",
       "/products?type=meal_kit",
       "/products?type=food_pack",
-      "/products?category=protein",
+      "/categories/fresh-protein",
+      "/categories/frozen-protein",
       "/categories/spices-seasonings",
     ]);
   });
@@ -64,7 +65,7 @@ describe("ShopMenu", () => {
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
 
     await user.click(trigger());
-    for (let i = 0; i < 6; i++) await user.tab();
+    for (let i = 0; i < 7; i++) await user.tab();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 });

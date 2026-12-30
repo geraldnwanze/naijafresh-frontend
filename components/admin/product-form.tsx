@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { apiFetch, ApiError } from "@/lib/api";
 import { formatNaira, formatPct, profitTextClass } from "@/lib/format";
+import { categoryLabel, nestOrder } from "@/lib/categories";
 import type { Category, Product } from "@/lib/types";
 
 const STEP_OPTIONS = [100, 250, 500, 1000];
@@ -60,7 +61,7 @@ export function ProductForm({
   const editing = !!product;
 
   const [form, setForm] = useState({
-    category_id: product?.category?.id ?? categories[0]?.id ?? 0,
+    category_id: product?.category?.id ?? nestOrder(categories)[0]?.id ?? 0,
     type: product?.type ?? "ingredient",
     sold_by: (product?.sold_by ?? "unit") as "unit" | "weight",
     storage_type: (product?.storage_type ?? "ambient") as "ambient" | "chilled" | "frozen",
@@ -106,7 +107,7 @@ export function ProductForm({
 
   // The category list can arrive after the form opens, so the first category is
   // chosen at the time it is needed rather than when the form was created.
-  const categoryId = form.category_id || categories[0]?.id || 0;
+  const categoryId = form.category_id || nestOrder(categories)[0]?.id || 0;
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -217,8 +218,8 @@ export function ProductForm({
         </Field>
         <Field label="Category" required error={errors.category_id?.[0]}>
           <Select value={categoryId} onChange={(e) => set("category_id", Number(e.target.value))}>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+            {nestOrder(categories).map((c) => (
+              <option key={c.id} value={c.id}>{categoryLabel(c, categories)}</option>
             ))}
           </Select>
         </Field>

@@ -109,8 +109,8 @@ test.describe("fresh and frozen protein", () => {
     await expect(text(page, "Fresh Beef (Cut & Washed)")).toBeVisible();
     await expect(text(page, "Frozen Chicken Wings")).toBeVisible();
 
-    await page.getByRole("button", { name: "❄️ Frozen" }).click();
-    await expect(page).toHaveURL(/storage=frozen/);
+    await page.getByRole("button", { name: "Frozen protein" }).click();
+    await expect(page).toHaveURL(/category=frozen-protein/);
     await expect(text(page, "Frozen Chicken Wings")).toBeVisible();
     await expect(text(page, "Fresh Beef (Cut & Washed)")).toHaveCount(0);
 
