@@ -13,7 +13,7 @@ const EMOJI_RULES: [RegExp, string][] = [
   [/yam|potato/i, "🍠"],
   [/oil/i, "🫗"],
   [/fish|catfish|titus|stockfish|panla/i, "🐟"],
-  [/beef|meat|goat|kpomo|cow/i, "🥩"],
+  [/beef|meat|goat|kpomo|cow|shaki|tripe/i, "🥩"],
   [/turkey/i, "🦃"],
   [/chicken/i, "🍗"],
   [/crayfish|prawn|shrimp/i, "🦐"],
@@ -24,11 +24,12 @@ const EMOJI_RULES: [RegExp, string][] = [
   [/box|bundle|pack/i, "🧺"],
 ];
 
-function emojiFor(product: Pick<Product, "name" | "tags"> & { is_food_pack?: boolean }): string {
+/** The name is matched first: tags also list uses, such as "pepper soup" on goat meat. */
+export function emojiFor(product: Pick<Product, "name" | "tags"> & { is_food_pack?: boolean }): string {
   if (product.is_food_pack) return "🧺";
-  const haystack = `${product.name} ${(product.tags ?? []).join(" ")}`;
-  for (const [re, emoji] of EMOJI_RULES) {
-    if (re.test(haystack)) return emoji;
+  for (const haystack of [product.name, (product.tags ?? []).join(" ")]) {
+    const rule = EMOJI_RULES.find(([re]) => re.test(haystack));
+    if (rule) return rule[1];
   }
   return "🍽️";
 }
