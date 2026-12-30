@@ -5,6 +5,7 @@ import { InstallmentLink } from "@/components/installment-link";
 import { PriceDisplay } from "@/components/price-display";
 import { ProductImage } from "@/components/product-image";
 import { Badge } from "@/components/ui/badge";
+import { isFresh } from "@/lib/fresh";
 import type { Product } from "@/lib/types";
 import { formatWeight } from "@/lib/weight";
 
@@ -14,9 +15,10 @@ export function ProductCard({ product }: { product: Product }) {
       {/* The image repeats the title link below, so keyboard and screen-reader users skip it. */}
       <Link href={`/products/${product.slug}`} tabIndex={-1} aria-hidden="true" className="relative block aspect-square overflow-hidden">
         <ProductImage product={product} rounded="rounded-none" className="transition duration-300 group-hover:scale-[1.03]" />
-        <div className="absolute left-2 top-2 flex gap-1">
+        <div className="absolute inset-x-2 top-2 flex flex-wrap gap-1">
           {product.is_meal_kit && <Badge className="bg-accent-500 text-brand-900">Meal kit</Badge>}
           {product.is_food_pack && <Badge className="bg-amber-100 text-amber-900">Food pack</Badge>}
+          {isFresh(product) && <Badge className="bg-emerald-100 text-emerald-800">🌿 Fresh</Badge>}
           {product.is_frozen && <Badge className="bg-sky-100 text-sky-800">❄️ Frozen</Badge>}
           {product.is_featured && !product.is_meal_kit && !product.is_food_pack && !product.is_frozen && <Badge>Popular</Badge>}
         </div>

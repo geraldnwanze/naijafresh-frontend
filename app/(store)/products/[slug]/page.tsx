@@ -1,3 +1,4 @@
+import { isFresh } from "@/lib/fresh";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -80,9 +81,11 @@ export default async function ProductPage({ params }: { params: Params }) {
           <div className="flex flex-wrap gap-2">
             {product.is_meal_kit && <Badge className="bg-accent-500 text-brand-900">Ready-to-cook meal kit</Badge>}
             {product.is_food_pack && <Badge className="bg-amber-100 text-amber-900">Food pack combo</Badge>}
+            {isFresh(product) && <Badge className="bg-emerald-100 text-emerald-800">🌿 Fresh</Badge>}
             {product.is_frozen && <Badge className="bg-sky-100 text-sky-800">❄️ Frozen</Badge>}
             {product.is_sold_by_weight && <Badge className="bg-brand-100 text-brand-700">Sold by weight</Badge>}
-            {product.tags.slice(0, 3).map((tag) => (
+            {/* Fresh and frozen have their own badges above. */}
+            {product.tags.filter((tag) => tag !== "fresh" && tag !== "frozen").slice(0, 3).map((tag) => (
               <Badge key={tag} className="bg-brand-50 text-brand-700">{tag}</Badge>
             ))}
           </div>

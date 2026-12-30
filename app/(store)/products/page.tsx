@@ -59,7 +59,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
   const [categories, result] = await Promise.all([
     getCategories(),
-    getProducts({ search, category, type, storage, sort, per_page: 48 }),
+    // "Fresh" lists what carries the Fresh badge, which includes produce kept at room temperature.
+    getProducts({
+      search,
+      category,
+      type,
+      sort,
+      per_page: 48,
+      ...(storage === "chilled" ? { tag: "fresh" } : { storage }),
+    }),
   ]);
 
   return (
