@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+import { familyOf } from "@/lib/categories";
 import { cn } from "@/lib/format";
 import type { Category } from "@/lib/types";
 
@@ -35,6 +36,8 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
     else next.delete(key);
+    // Subcategories already say fresh or frozen, so that filter is dropped on the way into them.
+    if (key === "category" && familyOf(categories, value)?.children?.length) next.delete("storage");
     router.push(`${pathname}?${next.toString()}`);
   }
 
@@ -42,6 +45,8 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
   const activeType = params.get("type") ?? "";
   const activeSort = params.get("sort") ?? "newest";
   const activeStorage = params.get("storage") ?? "";
+  const family = familyOf(categories, activeCategory);
+  const subcategories = family?.children ?? [];
 
   return (
     <div className="space-y-4">
@@ -61,7 +66,7 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
             onClick={() => update("category", category.slug)}
             className={cn(
               "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium",
-              activeCategory === category.slug
+              family?.slug === category.slug
                 ? "bg-brand-700 text-white"
                 : "bg-white text-ink-soft ring-1 ring-black/10",
             )}
@@ -70,6 +75,25 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
           </button>
         ))}
       </div>
+
+      {family && subcategories.length > 0 && (
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar" role="group" aria-label={`${family.name} subcategories`}>
+          {[{ slug: family.slug, name: `All ${family.name.toLowerCase()}` }, ...subcategories].map((option) => (
+            <button
+              key={option.slug}
+              type="button"
+              aria-pressed={activeCategory === option.slug}
+              onClick={() => update("category", option.slug)}
+              className={cn(
+                "shrink-0 rounded-full px-3 py-1 text-xs font-semibold",
+                activeCategory === option.slug ? "bg-brand-100 text-brand-800 ring-1 ring-brand-700" : "bg-white text-ink-soft ring-1 ring-black/10",
+              )}
+            >
+              {option.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex rounded-full bg-white p-0.5 ring-1 ring-black/10">
@@ -87,26 +111,28 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
           ))}
         </div>
 
-        <div className="flex rounded-full bg-white p-0.5 ring-1 ring-black/10" role="group" aria-label="Fresh or frozen">
-          {STORAGE.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={activeStorage === option.value}
-              onClick={() => update("storage", option.value)}
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-semibold",
-                activeStorage === option.value
-                  ? option.value === "frozen"
-                    ? "bg-sky-600 text-white"
-                    : "bg-brand-700 text-white"
-                  : "text-ink-soft",
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        {subcategories.length === 0 && (
+          <div className="flex rounded-full bg-white p-0.5 ring-1 ring-black/10" role="group" aria-label="Fresh or frozen">
+            {STORAGE.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={activeStorage === option.value}
+                onClick={() => update("storage", option.value)}
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs font-semibold",
+                  activeStorage === option.value
+                    ? option.value === "frozen"
+                      ? "bg-sky-600 text-white"
+                      : "bg-brand-700 text-white"
+                    : "text-ink-soft",
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         <select
           value={activeSort}

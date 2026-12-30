@@ -29,6 +29,11 @@ export type PaymentMethodValue = "paystack" | "bank_transfer" | "cash_on_deliver
 
 export interface Category {
   id: number;
+  /** Set on a subcategory. Only one level deep. */
+  parent_id?: number | null;
+  parent?: { name: string; slug: string } | null;
+  /** Subcategories, on the storefront's category endpoints. */
+  children?: Category[];
   name: string;
   slug: string;
   description: string | null;

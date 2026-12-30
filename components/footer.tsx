@@ -31,7 +31,7 @@ export function Footer() {
             <li><Link href="/products?type=food_pack" className="hover:underline">Food packs</Link></li>
             <li><Link href="/categories/spices-seasonings" className="hover:underline">Spices &amp; seasonings</Link></li>
             <li><Link href="/categories/protein" className="hover:underline">Protein</Link></li>
-            <li><Link href="/products?category=protein&storage=frozen" className="hover:underline">Frozen protein</Link></li>
+            <li><Link href="/categories/frozen-protein" className="hover:underline">Frozen protein</Link></li>
             <li><Link href="/hygiene" className="hover:underline">Our hygiene promise</Link></li>
             <li><Link href="/returns" className="hover:underline">Returns and refunds</Link></li>
           </ul>

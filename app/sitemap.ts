@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { getCategories, getProducts } from "@/lib/catalogue";
+import { flattenCategories } from "@/lib/categories";
 import { absoluteUrl } from "@/lib/site";
 
 // Built from the live catalogue on request, so new products show up without a deploy.
@@ -35,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return [
       ...pages,
-      ...categories.map((category) => ({
+      ...flattenCategories(categories).map((category) => ({
         url: absoluteUrl(`/categories/${category.slug}`),
         changeFrequency: "daily" as const,
         priority: 0.8,

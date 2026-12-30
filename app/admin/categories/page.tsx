@@ -6,14 +6,16 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Textarea } from "@/components/ui/field";
+import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { ErrorState } from "@/components/ui/states";
 import { apiFetch, ApiError } from "@/lib/api";
+import { nestOrder } from "@/lib/categories";
+import { cn } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 import type { Category } from "@/lib/types";
 import { TableSkeleton } from "@/components/ui/skeletons";
 
-const EMPTY = { name: "", description: "", is_active: true };
+const EMPTY = { name: "", description: "", is_active: true, parent_id: "" };
 
 export default function AdminCategoriesPage() {
   const { token } = useAuth();
@@ -29,7 +31,7 @@ export default function AdminCategoriesPage() {
     if (!token) return;
     setSaving(true);
     try {
-      const body = { ...form, description: form.description || null };
+      const body = { ...form, description: form.description || null, parent_id: form.parent_id ? Number(form.parent_id) : null };
       await apiFetch(editingId ? `/admin/categories/${editingId}` : "/admin/categories", {
         method: editingId ? "PUT" : "POST",
         token,
@@ -69,8 +71,14 @@ export default function AdminCategoriesPage() {
             <ErrorState message={error} />
           ) : (
             <ul className="space-y-2">
-              {data?.data.map((category) => (
-                <li key={category.id} className="flex items-center justify-between gap-3 rounded-card border border-black/5 bg-white p-4">
+              {nestOrder(data?.data ?? []).map((category) => (
+                <li
+                  key={category.id}
+                  className={cn(
+                    "flex items-center justify-between gap-3 rounded-card border border-black/5 bg-white p-4",
+                    category.parent_id ? "ml-6" : "",
+                  )}
+                >
                   <div>
                     <p className="font-semibold text-ink">
                       {category.name}
@@ -84,7 +92,12 @@ export default function AdminCategoriesPage() {
                     <button
                       onClick={() => {
                         setEditingId(category.id);
-                        setForm({ name: category.name, description: category.description ?? "", is_active: category.is_active });
+                        setForm({
+                          name: category.name,
+                          description: category.description ?? "",
+                          is_active: category.is_active,
+                          parent_id: category.parent_id ? String(category.parent_id) : "",
+                        });
                       }}
                       className="text-xs font-medium text-brand-700 hover:underline"
                     >
@@ -104,6 +117,16 @@ export default function AdminCategoriesPage() {
           <p className="text-sm font-semibold text-brand-800">{editingId ? "Edit category" : "New category"}</p>
           <Field label="Name" required>
             <Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required />
+          </Field>
+          <Field label="Parent category" hint="Choose one to make this a subcategory.">
+            <Select value={form.parent_id} onChange={(e) => setForm((f) => ({ ...f, parent_id: e.target.value }))}>
+              <option value="">None (top level)</option>
+              {data?.data
+                .filter((c) => !c.parent_id && c.id !== editingId)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+            </Select>
           </Field>
           <Field label="Description">
             <Textarea value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />

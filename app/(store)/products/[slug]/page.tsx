@@ -51,6 +51,14 @@ export default async function ProductPage({ params }: { params: Params }) {
       <JsonLd data={productJsonLd(product)} />
       <nav className="mb-4 text-sm text-ink-soft">
         <Link href="/products" className="hover:underline">Shop</Link>
+        {product.category?.parent && (
+          <>
+            {" / "}
+            <Link href={`/categories/${product.category.parent.slug}`} className="hover:underline">
+              {product.category.parent.name}
+            </Link>
+          </>
+        )}
         {product.category && (
           <>
             {" / "}

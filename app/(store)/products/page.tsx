@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ProductFilters } from "@/components/product-filters";
 import { ProductGrid } from "@/components/product-grid";
 import { getCategories, getProducts } from "@/lib/catalogue";
+import { flattenCategories } from "@/lib/categories";
 import { NO_INDEX, pageMetadata } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   // Category and fresh/frozen views are real landing pages, e.g. frozen protein.
   if (category) {
     const categories = await getCategories().catch(() => []);
-    const name = categories.find((c) => c.slug === category)?.name;
+    const name = flattenCategories(categories).find((c) => c.slug === category)?.name;
     if (name) {
       const kind = storage === "frozen" ? "Frozen " : storage === "chilled" ? "Fresh " : "";
       const label = `${kind}${kind ? name.toLowerCase() : name}`;

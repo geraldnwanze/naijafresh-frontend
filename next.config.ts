@@ -36,6 +36,11 @@ const nextConfig: NextConfig = {
     // e.g. "192.168.1.72".
   ],
 
+  async redirects() {
+    // Frozen Foods became a subcategory of Protein; keep old links and search results working.
+    return [{ source: "/categories/frozen-foods", destination: "/categories/frozen-protein", permanent: true }];
+  },
+
   async rewrites() {
     return [
       {
