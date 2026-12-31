@@ -272,3 +272,13 @@ test.describe("search and link previews", () => {
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   });
 });
+
+test("the shop loads the rest of the catalogue on request", async ({ page }) => {
+  await page.goto("/products");
+  const cards = page.getByRole("button", { name: /^(Add|Unavailable)/ }).filter({ visible: true });
+  await expect(cards).toHaveCount(48);
+
+  await page.getByRole("button", { name: "Load more" }).click();
+
+  await expect.poll(() => cards.count()).toBeGreaterThan(48);
+});
