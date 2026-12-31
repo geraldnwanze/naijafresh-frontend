@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ProductGrid } from "@/components/product-grid";
+import { LoadMoreProducts } from "@/components/load-more-products";
 import { ApiError } from "@/lib/api";
 import { getCategory, getProducts } from "@/lib/catalogue";
 import { pageMetadata, summarise } from "@/lib/site";
@@ -37,7 +37,8 @@ export default async function CategoryPage({ params }: { params: Params }) {
     throw error;
   }
 
-  const products = await getProducts({ category: slug, per_page: 48 });
+  const query = { category: slug, per_page: 48 };
+  const products = await getProducts(query);
 
   return (
     <div className="container-page py-8">
@@ -65,7 +66,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
           </nav>
         )}
       </header>
-      <ProductGrid products={products.data} />
+      <LoadMoreProducts key={slug} first={products} query={query} />
     </div>
   );
 }

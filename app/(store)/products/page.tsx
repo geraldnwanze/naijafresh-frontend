@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import { ProductFilters } from "@/components/product-filters";
-import { ProductGrid } from "@/components/product-grid";
-import { getCategories, getProducts } from "@/lib/catalogue";
+import { LoadMoreProducts } from "@/components/load-more-products";
+import { getCategories, getProducts, type ProductQuery } from "@/lib/catalogue";
 import { flattenCategories } from "@/lib/categories";
 import { NO_INDEX, pageMetadata } from "@/lib/site";
 
@@ -57,18 +57,16 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const storageParam = pick(sp.storage);
   const storage = storageParam === "frozen" || storageParam === "chilled" ? storageParam : undefined;
 
-  const [categories, result] = await Promise.all([
-    getCategories(),
-    // "Fresh" lists what carries the Fresh badge, which includes produce kept at room temperature.
-    getProducts({
-      search,
-      category,
-      type,
-      sort,
-      per_page: 48,
-      ...(storage === "chilled" ? { tag: "fresh" } : { storage }),
-    }),
-  ]);
+  // "Fresh" lists what carries the Fresh badge, which includes produce kept at room temperature.
+  const query: ProductQuery = {
+    search,
+    category,
+    type,
+    sort,
+    per_page: 48,
+    ...(storage === "chilled" ? { tag: "fresh" } : { storage }),
+  };
+  const [categories, result] = await Promise.all([getCategories(), getProducts(query)]);
 
   return (
     <div className="group container-page py-8">
@@ -84,7 +82,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       <ProductFilters categories={categories} />
 
       <div className="mt-6 transition-opacity group-has-[[data-pending]]:opacity-40">
-        <ProductGrid products={result.data} />
+        <LoadMoreProducts key={JSON.stringify(query)} first={result} query={query} />
       </div>
     </div>
   );
