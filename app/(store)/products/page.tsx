@@ -71,7 +71,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   ]);
 
   return (
-    <div className="container-page py-8">
+    <div className="group container-page py-8">
       <header className="mb-6">
         <h1 className="text-2xl font-bold text-brand-800">
           {search ? `Results for “${search}”` : "Shop"}
@@ -83,7 +83,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
       <ProductFilters categories={categories} />
 
-      <div className="mt-6">
+      <div className="mt-6 transition-opacity group-has-[[data-pending]]:opacity-40">
         <ProductGrid products={result.data} />
       </div>
     </div>
