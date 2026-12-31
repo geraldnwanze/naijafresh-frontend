@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useOptimistic, useTransition } from "react";
 
 import { familyOf } from "@/lib/categories";
 import { cn } from "@/lib/format";
@@ -30,15 +31,22 @@ const TYPES = [
 export function ProductFilters({ categories }: { categories: Category[] }) {
   const router = useRouter();
   const pathname = usePathname();
-  const params = useSearchParams();
+  const searchParams = useSearchParams();
+  const [pending, startTransition] = useTransition();
+  // The chosen filter shows as selected at once, while the server is still fetching its results.
+  const [query, setQuery] = useOptimistic(searchParams.toString());
+  const params = new URLSearchParams(query);
 
   function update(key: string, value: string) {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(query);
     if (value) next.set(key, value);
     else next.delete(key);
     // Subcategories already say fresh or frozen, so that filter is dropped on the way into them.
     if (key === "category" && familyOf(categories, value)?.children?.length) next.delete("storage");
-    router.push(`${pathname}?${next.toString()}`);
+    startTransition(() => {
+      setQuery(next.toString());
+      router.push(`${pathname}?${next.toString()}`);
+    });
   }
 
   const activeCategory = params.get("category") ?? "";
@@ -49,7 +57,11 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
   const subcategories = family?.children ?? [];
 
   return (
-    <div className="space-y-4">
+    // data-pending lets the page dim the old results until the new ones arrive.
+    <div className="relative space-y-4" data-pending={pending || undefined}>
+      <p role="status" className="pointer-events-none absolute -bottom-5 left-0 mb-0! text-xs font-medium text-brand-700">
+        {pending ? "Loading products…" : ""}
+      </p>
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 no-scrollbar">
         <button
           onClick={() => update("category", "")}
